@@ -1,0 +1,14 @@
+tasks:
+  - title: Quick task
+    state: open
+    estimate_minutes: 15
+    file: input.md
+    line: 2
+    indent: 0
+
+  - title: Hour task
+    state: open
+    estimate_minutes: 90
+    file: input.md
+    line: 3
+    indent: 0

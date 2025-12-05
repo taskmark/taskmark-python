@@ -1,0 +1,6 @@
+target:
+  title: "Task with explicit done date"
+changes:
+  state: open
+expected_result:
+  status: success

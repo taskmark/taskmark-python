@@ -1,0 +1,9 @@
+# Invalid timezone in frontmatter should be parsed but validation happens later
+# The parser stores what's in the YAML - validation is done when it's used
+frontmatter:
+  timezone: "NotARealTimezone"
+tasks:
+  - state: open
+    title: "Some task"
+    due_date: "2025-01-20"
+warnings: []

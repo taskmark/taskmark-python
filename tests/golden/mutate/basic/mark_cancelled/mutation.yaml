@@ -1,0 +1,6 @@
+target:
+  title: "Task to cancel"
+changes:
+  state: cancelled
+expected_result:
+  status: success

@@ -1,0 +1,9 @@
+target:
+  title: "Open task"
+changes:
+  state: REMOVE
+expected_result:
+  status: partial
+  rejected:
+    - field: state
+      reason: "state cannot be removed"

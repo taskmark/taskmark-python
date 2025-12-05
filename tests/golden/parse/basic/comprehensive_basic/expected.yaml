@@ -1,0 +1,60 @@
+tasks:
+  - title: Fix authentication bug
+    state: open
+    estimate_minutes: 120
+    due_date: '2025-01-15'
+    project_path: work/backend
+    tags:
+      - urgent
+    assignees:
+      - alice
+    inherited_project_path: work/backend
+    explicit_tags:
+      - urgent
+    explicit_assignees:
+      - alice
+    file: input.md
+    line: 5
+    indent: 0
+
+  - title: Update API docs
+    state: done
+    done_date: '2025-01-10'
+    project_path: work/backend
+    inherited_project_path: work/backend
+    file: input.md
+    line: 6
+    indent: 0
+
+  - title: Design new dashboard
+    state: open
+    priority: A
+    project_path: work
+    tags:
+      - ui
+    inherited_project_path: work
+    explicit_tags:
+      - ui
+    file: input.md
+    line: 10
+    indent: 0
+
+  - title: Old feature cancelled
+    state: cancelled
+    project_path: work
+    inherited_project_path: work
+    file: input.md
+    line: 11
+    indent: 0
+
+  - title: Blocked by infra
+    state: blocked
+    project_path: work
+    tags:
+      - blocked
+    inherited_project_path: work
+    explicit_tags:
+      - blocked
+    file: input.md
+    line: 12
+    indent: 0

@@ -1,0 +1,68 @@
+// Taskmark grammar - parse markdown task files
+// Line-based parsing for robustness
+
+start: line*
+
+line: heading
+    | task
+    | _SKIP_LINE
+
+// Headings: # Text +project #tag
+heading: HEADING_MARKER content_item* _NL
+
+// Tasks: - [ ] Text +project #tag @user due:date ~2h
+// INDENT is kept (not underscore) to track nesting level for subtasks
+task: INDENT? LIST_MARKER checkbox content_item* _NL
+
+checkbox: CHECKBOX_OPEN
+        | CHECKBOX_DONE
+        | CHECKBOX_CANCELLED
+        | CHECKBOX_BLOCKED
+
+content_item: PROJECT
+            | TAG
+            | ASSIGNEE
+            | PRIORITY
+            | DURATION
+            | KEYVALUE_QUOTED
+            | KEYVALUE
+            | DATE_POSITION
+            | ESCAPED
+            | WORD
+
+// Terminals - order matters (most specific first)
+CHECKBOX_OPEN: "[ ]"
+CHECKBOX_DONE: /\[[xX]\]/
+CHECKBOX_CANCELLED: "[-]"
+CHECKBOX_BLOCKED: "[!]"
+
+HEADING_MARKER: /#{1,6} /
+LIST_MARKER: /[-*] /
+
+// Projects can include / for hierarchy and . for versions: +parent/child, +project/v2.1
+PROJECT: /\+[\w\/.-]+/
+TAG: /#[\w-]+/
+ASSIGNEE: /@[\w-]+/
+// Priority: (A), (1), (15), (urgent) - alphanumeric only, no spaces
+PRIORITY: /\([\w]+\)/
+DURATION: /~\d+[hmd]/
+// Quoted key:value - e.g., desc:"value with spaces" (higher priority)
+KEYVALUE_QUOTED.2: /\w+:"[^"]+"/
+KEYVALUE: /\w+:\S+/
+// Date at start of task title (ISO format) becomes planned_date
+DATE_POSITION: /\d{4}-\d{2}-\d{2}/
+// Escaped markers become literal text: \@foo, \#bar, \+baz
+// Can be preceded by non-whitespace (e.g., john\@example.com)
+// Higher priority (3) to match before WORD splits it
+ESCAPED.3: /\S*\\[@#+]\S*/
+
+// WORD excludes metadata markers but allows brackets/parens for markdown
+// Colon excluded so KEYVALUE matches key:value patterns
+WORD: /[^\s@#+~:\\]+/
+
+// INDENT without underscore so it's kept in parse tree for subtask nesting
+INDENT: /[ \t]+/
+_NL: /\n/
+_SKIP_LINE: /[^\n]*\n/
+
+%ignore / +/

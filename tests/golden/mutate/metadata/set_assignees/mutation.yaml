@@ -1,0 +1,6 @@
+target:
+  title: "Task with assignee"
+changes:
+  assignees: ["bob", "charlie"]
+expected_result:
+  status: success

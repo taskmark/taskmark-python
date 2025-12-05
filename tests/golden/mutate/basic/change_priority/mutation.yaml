@@ -1,0 +1,6 @@
+target:
+  title: "Medium priority task"
+changes:
+  priority: "A"
+expected_result:
+  status: success

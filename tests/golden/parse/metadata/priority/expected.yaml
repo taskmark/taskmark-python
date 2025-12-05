@@ -1,0 +1,7 @@
+tasks:
+  - title: High priority task
+    state: open
+    priority: A
+    file: input.md
+    line: 2
+    indent: 0

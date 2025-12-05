@@ -1,0 +1,8 @@
+tasks:
+  - state: open
+    title: "Invalid month and day"
+    planned_date: "2025-13-45"
+  - state: open
+    title: "25-01-15 Short year format"
+  - state: open
+    title: "2025/01/15 Wrong separator"

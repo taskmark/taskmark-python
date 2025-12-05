@@ -1,0 +1,10 @@
+tasks:
+  - title: Task with tag
+    state: open
+    tags:
+      - urgent
+    explicit_tags:
+      - urgent
+    file: input.md
+    line: 2
+    indent: 0

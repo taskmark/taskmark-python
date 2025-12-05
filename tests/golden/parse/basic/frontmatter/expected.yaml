@@ -1,0 +1,6 @@
+tasks:
+  - title: Task after frontmatter
+    state: open
+    file: input.md
+    line: 7
+    indent: 0

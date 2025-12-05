@@ -1,0 +1,6 @@
+target:
+  title: "Old title"
+changes:
+  title: "New improved title"
+expected_result:
+  status: success

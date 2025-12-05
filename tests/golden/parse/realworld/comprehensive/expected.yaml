@@ -1,0 +1,445 @@
+tasks:
+- title: Design REST API
+  state: open
+  priority: A
+  estimate_minutes: 240
+  due_date: '2025-02-01'
+  project_path: alpha/sprint1/api
+  tags:
+  - team
+  - architecture
+  assignees:
+  - lead
+  - dev
+  - alice
+  custom_fields:
+    status: active
+  inherited_project_path: alpha/sprint1/api
+  inherited_tags:
+  - team
+  explicit_tags:
+  - architecture
+  inherited_assignees:
+  - lead
+  - dev
+  explicit_assignees:
+  - alice
+  inherited_custom_fields:
+    status: active
+  file: input.md
+  line: 7
+  indent: 0
+- title: Implement auth endpoint
+  state: done
+  planned_date: '2025-01-10'
+  done_date: '2025-01-12'
+  project_path: alpha/sprint1/api
+  tags:
+  - team
+  - security
+  assignees:
+  - lead
+  - dev
+  - bob
+  custom_fields:
+    status: active
+  inherited_project_path: alpha/sprint1/api
+  inherited_tags:
+  - team
+  explicit_tags:
+  - security
+  inherited_assignees:
+  - lead
+  - dev
+  explicit_assignees:
+  - bob
+  inherited_custom_fields:
+    status: active
+  file: input.md
+  line: 8
+  indent: 0
+- title: Add rate limiting
+  state: open
+  priority: B
+  estimate_minutes: 120
+  project_path: alpha/sprint1/api
+  tags:
+  - team
+  - performance
+  assignees:
+  - lead
+  - dev
+  custom_fields:
+    status: active
+  inherited_project_path: alpha/sprint1/api
+  inherited_tags:
+  - team
+  explicit_tags:
+  - performance
+  inherited_assignees:
+  - lead
+  - dev
+  inherited_custom_fields:
+    status: active
+  file: input.md
+  line: 9
+  indent: 0
+  subtasks:
+  - title: Choose implementation
+    state: done
+    planned_date: '2025-01-15'
+    project_path: alpha/sprint1/api
+    tags:
+    - team
+    - performance
+    assignees:
+    - lead
+    - dev
+    - alice
+    custom_fields:
+      status: active
+    inherited_project_path: alpha/sprint1/api
+    inherited_tags:
+    - team
+    - performance
+    inherited_assignees:
+    - lead
+    - dev
+    explicit_assignees:
+    - alice
+    inherited_custom_fields:
+      status: active
+    file: input.md
+    line: 11
+    indent: 2
+  - title: Research libraries
+    state: open
+    estimate_minutes: 30
+    project_path: alpha/sprint1/api
+    tags:
+    - team
+    - performance
+    assignees:
+    - lead
+    - dev
+    custom_fields:
+      status: active
+    inherited_project_path: alpha/sprint1/api
+    inherited_tags:
+    - team
+    - performance
+    inherited_assignees:
+    - lead
+    - dev
+    inherited_custom_fields:
+      status: active
+    file: input.md
+    line: 10
+    indent: 2
+- title: Database migration blocked
+  state: blocked
+  project_path: alpha/sprint1/api
+  tags:
+  - team
+  - urgent
+  assignees:
+  - lead
+  - dev
+  custom_fields:
+    status: active
+  inherited_project_path: alpha/sprint1/api
+  inherited_tags:
+  - team
+  explicit_tags:
+  - urgent
+  inherited_assignees:
+  - lead
+  - dev
+  inherited_custom_fields:
+    status: active
+  file: input.md
+  line: 12
+  indent: 0
+- title: Build dashboard
+  state: open
+  estimate_minutes: 480
+  project_path: alpha/sprint1/ui
+  tags:
+  - team
+  - feature
+  assignees:
+  - lead
+  - dev
+  - charlie
+  custom_fields:
+    status: active
+    priority: high
+  inherited_project_path: alpha/sprint1/ui
+  inherited_tags:
+  - team
+  explicit_tags:
+  - feature
+  inherited_assignees:
+  - lead
+  - dev
+  explicit_assignees:
+  - charlie
+  inherited_custom_fields:
+    status: active
+  explicit_custom_fields:
+    priority: high
+  file: input.md
+  line: 16
+  indent: 0
+- title: Old feature cancelled
+  state: cancelled
+  project_path: alpha/sprint1/ui
+  tags:
+  - team
+  assignees:
+  - lead
+  - dev
+  custom_fields:
+    status: active
+  inherited_project_path: alpha/sprint1/ui
+  inherited_tags:
+  - team
+  inherited_assignees:
+  - lead
+  - dev
+  inherited_custom_fields:
+    status: active
+  file: input.md
+  line: 17
+  indent: 0
+- title: Star marker task
+  state: open
+  estimate_minutes: 60
+  project_path: alpha/sprint1/ui
+  tags:
+  - team
+  assignees:
+  - lead
+  - dev
+  custom_fields:
+    status: active
+  inherited_project_path: alpha/sprint1/ui
+  inherited_tags:
+  - team
+  inherited_assignees:
+  - lead
+  - dev
+  inherited_custom_fields:
+    status: active
+  file: input.md
+  line: 18
+  indent: 0
+- title: iOS app setup
+  state: open
+  estimate_minutes: 960
+  recurrence: weekly
+  project_path: alpha/sprint2/mobile
+  tags:
+  - team
+  assignees:
+  - lead
+  - dev
+  custom_fields:
+    status: active
+  inherited_project_path: alpha/sprint2/mobile
+  inherited_tags:
+  - team
+  inherited_assignees:
+  - lead
+  explicit_assignees:
+  - dev
+  inherited_custom_fields:
+    status: active
+  file: input.md
+  line: 24
+  indent: 0
+- title: Android app
+  state: open
+  estimate_minutes: 1200
+  project_path: alpha/sprint2/mobile
+  tags:
+  - team
+  assignees:
+  - lead
+  custom_fields:
+    status: active
+    env: production
+    version: '2.0'
+  inherited_project_path: alpha/sprint2/mobile
+  inherited_tags:
+  - team
+  inherited_assignees:
+  - lead
+  inherited_custom_fields:
+    status: active
+  explicit_custom_fields:
+    env: production
+    version: '2.0'
+  file: input.md
+  line: 25
+  indent: 0
+- title: Task without project inheritance
+  state: open
+  project_path: alpha
+  tags:
+  - team
+  - misc
+  assignees:
+  - lead
+  custom_fields:
+    status: active
+  inherited_project_path: alpha
+  inherited_tags:
+  - team
+  explicit_tags:
+  - misc
+  inherited_assignees:
+  - lead
+  inherited_custom_fields:
+    status: active
+  file: input.md
+  line: 29
+  indent: 0
+- title: 'Task with escaped @mention and #hashtag'
+  state: open
+  project_path: alpha
+  tags:
+  - team
+  assignees:
+  - lead
+  custom_fields:
+    status: active
+  inherited_project_path: alpha
+  inherited_tags:
+  - team
+  inherited_assignees:
+  - lead
+  inherited_custom_fields:
+    status: active
+  file: input.md
+  line: 30
+  indent: 0
+- title: Unicode task 日本語タスク 🎉
+  state: open
+  project_path: alpha
+  tags:
+  - team
+  assignees:
+  - lead
+  custom_fields:
+    status: active
+  inherited_project_path: alpha
+  inherited_tags:
+  - team
+  inherited_assignees:
+  - lead
+  inherited_custom_fields:
+    status: active
+  file: input.md
+  line: 31
+  indent: 0
+- title: Deeply nested task
+  state: open
+  project_path: l2/l3/l4/l5/l6
+  assignees:
+  - deep
+  inherited_project_path: l2/l3/l4/l5/l6
+  explicit_assignees:
+  - deep
+  file: input.md
+  line: 45
+  indent: 0
+- title: Task overrides all
+  state: open
+  priority: C
+  project_path: override/explicit-project
+  tags:
+  - base
+  - explicit
+  assignees:
+  - base-user
+  - explicit-user
+  inherited_project_path: override
+  explicit_project_path: explicit-project
+  inherited_tags:
+  - base
+  explicit_tags:
+  - explicit
+  inherited_assignees:
+  - base-user
+  explicit_assignees:
+  - explicit-user
+  file: input.md
+  line: 49
+  indent: 0
+- title: Task inherits everything
+  state: open
+  project_path: override
+  tags:
+  - base
+  assignees:
+  - base-user
+  inherited_project_path: override
+  inherited_tags:
+  - base
+  inherited_assignees:
+  - base-user
+  file: input.md
+  line: 50
+  indent: 0
+- title: Very long title that goes on and on and on and on and on and on and on and
+    on and on
+  state: open
+  file: input.md
+  line: 54
+  indent: 0
+- title: Quick task
+  state: open
+  estimate_minutes: 15
+  file: input.md
+  line: 55
+  indent: 0
+- title: Multi-day task
+  state: open
+  estimate_minutes: 960
+  file: input.md
+  line: 56
+  indent: 0
+- title: Multiple assignees
+  state: open
+  assignees:
+  - user1
+  - user2
+  - user3
+  explicit_assignees:
+  - user1
+  - user2
+  - user3
+  file: input.md
+  line: 57
+  indent: 0
+- title: Multiple tags
+  state: open
+  tags:
+  - tag1
+  - tag2
+  - tag3
+  explicit_tags:
+  - tag1
+  - tag2
+  - tag3
+  file: input.md
+  line: 58
+  indent: 0
+- title: First priority second ignored
+  state: open
+  priority: A
+  file: input.md
+  line: 59
+  indent: 0
+

@@ -1,0 +1,141 @@
+[project]
+name = "taskmark"
+version = "0.1.0"
+description = "Parse taskmark-spec markdown files into Python dicts"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+authors = [
+    {name = "Rick Saarge"}
+]
+keywords = ["markdown", "todo", "task", "parser", "taskmark"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Text Processing :: Markup :: Markdown",
+    "Typing :: Typed",
+]
+
+dependencies = [
+    "lark>=1.1.0",
+    "pendulum>=3.0.0",
+    "recurrent>=0.4.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-cov>=4.0.0",
+    "pytest-xdist>=3.0.0",
+    "pytest-timeout>=2.0.0",
+    "pyyaml>=6.0.0",
+    "ruff>=0.8.0",
+    "mypy>=1.8.0",
+    "pre-commit>=3.6.0",
+    "bandit[toml]>=1.7.0",
+]
+test = [
+    "pytest>=8.0.0",
+    "pytest-cov>=4.0.0",
+    "pytest-xdist>=3.0.0",
+    "pytest-timeout>=2.0.0",
+    "pyyaml>=6.0.0",
+]
+types = [
+    "mypy>=1.8.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/taskmark/taskmark-python"
+Documentation = "https://github.com/taskmark/taskmark-python#readme"
+Repository = "https://github.com/taskmark/taskmark-python"
+Issues = "https://github.com/taskmark/taskmark-python/issues"
+
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+# =============================================================================
+# pytest
+# =============================================================================
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = [
+    "--cov=taskmark",
+    "--cov-report=html",
+    "--cov-report=term-missing",
+    "-n=auto",
+    "--strict-markers",
+    "--tb=short",
+    "-v",
+]
+markers = [
+    "unit: Unit tests",
+]
+timeout = 30
+
+[tool.coverage.run]
+source = ["src/taskmark"]
+branch = true
+
+[tool.coverage.report]
+precision = 2
+show_missing = true
+fail_under = 80
+exclude_lines = [
+    "pragma: no cover",
+    "raise NotImplementedError",
+    "if TYPE_CHECKING:",
+    "\\.\\.\\.",
+]
+
+# =============================================================================
+# ruff
+# =============================================================================
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+exclude = [".git", ".venv", "__pycache__", "build", "dist", "external"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "N", "UP", "B", "C4", "PT", "RUF"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["ARG", "PT011"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["taskmark"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+# =============================================================================
+# mypy
+# =============================================================================
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+disallow_untyped_defs = true
+strict = true
+exclude = ["build/", "dist/", "\\.venv/", "external/"]
+
+[[tool.mypy.overrides]]
+module = "tests.*"
+disallow_untyped_defs = false
+
+
+# =============================================================================
+# bandit (security)
+# =============================================================================
+[tool.bandit]
+exclude_dirs = ["tests", "external", ".venv"]
+skips = ["B101"]  # assert OK in production code for this library

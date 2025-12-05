@@ -1,0 +1,7 @@
+tasks:
+  - state: open
+    title: "Task with émojis 🚀 and spëcial çhars"
+  - state: open
+    title: "日本語のタスク"
+  - state: open
+    title: "Task with → arrows and … ellipsis"

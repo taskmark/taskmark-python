@@ -1,0 +1,17 @@
+tasks:
+  - title: Task in A
+    state: open
+    file: a.md
+    line: 3
+    indent: 0
+
+  - title: Task in B
+    state: open
+    file: b.md
+    line: 3
+    indent: 0
+
+warnings:
+  - message: 'Circular link detected: a.md'
+    line: 5
+    file: b.md

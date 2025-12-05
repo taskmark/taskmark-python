@@ -1,0 +1,8 @@
+tasks:
+  - title: Task inherits project
+    state: open
+    project_path: parent
+    inherited_project_path: parent
+    file: input.md
+    line: 3
+    indent: 0

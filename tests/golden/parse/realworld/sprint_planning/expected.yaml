@@ -1,0 +1,190 @@
+tasks:
+  - title: Implement user authentication
+    state: open
+    priority: A
+    estimate_minutes: 240
+    due_date: '2024-12-15'
+    project_path: engineering/backend
+    tags:
+      - q4
+    assignees:
+      - alice
+    inherited_project_path: engineering/backend
+    inherited_tags:
+      - q4
+    explicit_assignees:
+      - alice
+    file: input.md
+    line: 5
+    indent: 0
+
+  - title: Add rate limiting to API endpoints
+    state: open
+    estimate_minutes: 120
+    project_path: engineering/backend
+    tags:
+      - q4
+      - security
+    assignees:
+      - bob
+    inherited_project_path: engineering/backend
+    inherited_tags:
+      - q4
+    explicit_tags:
+      - security
+    explicit_assignees:
+      - bob
+    file: input.md
+    line: 6
+    indent: 0
+    subtasks:
+      - title: Implement middleware
+        state: open
+        estimate_minutes: 60
+        project_path: engineering/backend
+        tags:
+          - q4
+          - security
+        assignees:
+          - bob
+        inherited_project_path: engineering/backend
+        inherited_tags:
+          - q4
+          - security
+        inherited_assignees:
+          - bob
+        file: input.md
+        line: 8
+        indent: 2
+      - title: Research rate limiting libraries
+        state: open
+        estimate_minutes: 30
+        project_path: engineering/backend
+        tags:
+          - q4
+          - security
+        assignees:
+          - bob
+        inherited_project_path: engineering/backend
+        inherited_tags:
+          - q4
+          - security
+        inherited_assignees:
+          - bob
+        file: input.md
+        line: 7
+        indent: 2
+      - title: Write tests
+        state: open
+        estimate_minutes: 30
+        project_path: engineering/backend
+        tags:
+          - q4
+          - security
+        assignees:
+          - bob
+        inherited_project_path: engineering/backend
+        inherited_tags:
+          - q4
+          - security
+        inherited_assignees:
+          - bob
+        file: input.md
+        line: 9
+        indent: 2
+
+  - title: Fix database connection pooling
+    state: done
+    planned_date: '2024-12-01'
+    done_date: '2024-12-03'
+    project_path: engineering/backend
+    tags:
+      - q4
+      - bugfix
+    inherited_project_path: engineering/backend
+    inherited_tags:
+      - q4
+    explicit_tags:
+      - bugfix
+    file: input.md
+    line: 10
+    indent: 0
+
+  - title: Redesign dashboard
+    state: open
+    priority: B
+    estimate_minutes: 480
+    project_path: engineering/frontend
+    tags:
+      - q4
+      - ux
+    assignees:
+      - carol
+    inherited_project_path: engineering/frontend
+    inherited_tags:
+      - q4
+    explicit_tags:
+      - ux
+    explicit_assignees:
+      - carol
+    file: input.md
+    line: 14
+    indent: 0
+
+  - title: Blocked by API changes
+    state: blocked
+    project_path: engineering/frontend
+    tags:
+      - q4
+    assignees:
+      - dave
+    inherited_project_path: engineering/frontend
+    inherited_tags:
+      - q4
+    explicit_assignees:
+      - dave
+    file: input.md
+    line: 15
+    indent: 0
+
+  - title: Dark mode toggle cancelled
+    state: cancelled
+    project_path: engineering/frontend
+    tags:
+      - q4
+    inherited_project_path: engineering/frontend
+    inherited_tags:
+      - q4
+    file: input.md
+    line: 16
+    indent: 0
+
+  - title: Update API docs
+    state: open
+    estimate_minutes: 60
+    project_path: engineering/docs
+    tags:
+      - q4
+    custom_fields:
+      desc: Include rate limiting section
+    inherited_project_path: engineering/docs
+    inherited_tags:
+      - q4
+    explicit_custom_fields:
+      desc: Include rate limiting section
+    file: input.md
+    line: 20
+    indent: 0
+
+  - title: Write deployment guide
+    state: open
+    recurrence: weekly
+    project_path: engineering/docs
+    tags:
+      - q4
+    inherited_project_path: engineering/docs
+    inherited_tags:
+      - q4
+    file: input.md
+    line: 21
+    indent: 0

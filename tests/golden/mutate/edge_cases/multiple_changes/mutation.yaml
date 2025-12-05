@@ -1,0 +1,14 @@
+target:
+  title: "Simple task"
+changes:
+  state: done
+  title: "Updated title"
+  priority: "A"
+  assignees: ["alice"]
+  tags: ["urgent"]
+  due_date: "2025-02-01"
+  estimate_minutes: 120
+expected_result:
+  status: success
+options:
+  today: "2025-01-15"

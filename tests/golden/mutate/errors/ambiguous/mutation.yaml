@@ -1,0 +1,9 @@
+target:
+  title: "Duplicate task"
+changes:
+  state: done
+expected_result:
+  status: fail
+  error: "ambiguous"
+options:
+  skip_write: true

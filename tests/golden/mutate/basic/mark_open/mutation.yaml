@@ -1,0 +1,6 @@
+target:
+  title: "Completed task"
+changes:
+  state: open
+expected_result:
+  status: success

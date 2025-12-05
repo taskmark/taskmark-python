@@ -1,0 +1,10 @@
+tasks:
+  - title: Task
+    state: open
+    custom_fields:
+      desc: value with spaces
+    explicit_custom_fields:
+      desc: value with spaces
+    file: input.md
+    line: 2
+    indent: 0

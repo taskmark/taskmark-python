@@ -1,0 +1,10 @@
+tasks:
+  - state: open
+    title: "Zero duration"
+    estimate_minutes: 0
+  - state: open
+    title: "Large duration"
+    estimate_minutes: 479520
+  - state: open
+    title: "Small duration"
+    estimate_minutes: 1

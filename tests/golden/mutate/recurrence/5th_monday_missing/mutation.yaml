@@ -1,0 +1,8 @@
+target:
+  title: "Edge case meeting"
+changes:
+  state: done
+expected_result:
+  status: success
+options:
+  today: "2025-01-20"

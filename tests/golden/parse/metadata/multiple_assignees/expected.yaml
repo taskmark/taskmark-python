@@ -1,0 +1,12 @@
+tasks:
+  - title: Task
+    state: open
+    assignees:
+      - alice
+      - bob
+    explicit_assignees:
+      - alice
+      - bob
+    file: input.md
+    line: 2
+    indent: 0

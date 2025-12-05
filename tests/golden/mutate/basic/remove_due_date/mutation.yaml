@@ -1,0 +1,6 @@
+target:
+  title: "Task with due date"
+changes:
+  due_date: REMOVE
+expected_result:
+  status: success

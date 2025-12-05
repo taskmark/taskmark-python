@@ -1,0 +1,31 @@
+tasks:
+  - title: Full metadata task
+    state: open
+    priority: A
+    estimate_minutes: 240
+    due_date: '2024-02-01'
+    planned_date: '2024-01-15'
+    project_path: work/backend/api
+    tags:
+      - urgent
+      - feature
+    assignees:
+      - alice
+      - bob
+    custom_fields:
+      env: prod
+      link: 'https://example.com/issue/123'
+    inherited_project_path: work/backend
+    explicit_project_path: api
+    explicit_tags:
+      - urgent
+      - feature
+    explicit_assignees:
+      - alice
+      - bob
+    explicit_custom_fields:
+      env: prod
+      link: 'https://example.com/issue/123'
+    file: input.md
+    line: 3
+    indent: 0

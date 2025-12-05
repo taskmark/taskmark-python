@@ -1,0 +1,6 @@
+target:
+  title: "Task with priority"
+changes:
+  priority: REMOVE
+expected_result:
+  status: success

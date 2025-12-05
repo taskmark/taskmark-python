@@ -1,0 +1,8 @@
+target:
+  title: "Team task to complete"
+changes:
+  state: done
+expected_result:
+  status: success
+options:
+  today: "2025-01-15"

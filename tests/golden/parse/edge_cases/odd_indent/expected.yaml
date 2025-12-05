@@ -1,0 +1,12 @@
+tasks:
+  - state: open
+    title: "Level 0"
+    subtasks:
+      - state: open
+        title: "Single space indent"
+        subtasks:
+          - state: open
+            title: "Three space indent"
+            subtasks:
+              - state: open
+                title: "Five space indent"

@@ -1,0 +1,8 @@
+target:
+  title: "End of year task"
+changes:
+  state: done
+expected_result:
+  status: success
+options:
+  today: "2025-12-31"

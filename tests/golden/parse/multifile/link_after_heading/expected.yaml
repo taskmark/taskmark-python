@@ -1,0 +1,24 @@
+tasks:
+  - title: Task in section 1
+    state: open
+    project_path: section1
+    tags:
+      - tag1
+    inherited_project_path: section1
+    inherited_tags:
+      - tag1
+    file: root.md
+    line: 3
+    indent: 0
+
+  - title: Task in linked file
+    state: open
+    project_path: section2
+    tags:
+      - tag2
+    inherited_project_path: section2
+    inherited_tags:
+      - tag2
+    file: linked.md
+    line: 3
+    indent: 0

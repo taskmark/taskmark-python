@@ -1,0 +1,6 @@
+tasks:
+  - title: Open task
+    state: open
+    file: input.md
+    line: 2
+    indent: 0

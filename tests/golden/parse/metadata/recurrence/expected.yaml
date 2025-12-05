@@ -1,0 +1,7 @@
+tasks:
+  - title: Daily standup
+    state: open
+    recurrence: daily
+    file: input.md
+    line: 2
+    indent: 0

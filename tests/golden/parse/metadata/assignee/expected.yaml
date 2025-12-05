@@ -1,0 +1,10 @@
+tasks:
+  - title: Task for alice
+    state: open
+    assignees:
+      - alice
+    explicit_assignees:
+      - alice
+    file: input.md
+    line: 2
+    indent: 0

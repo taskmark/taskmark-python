@@ -1,0 +1,7 @@
+tasks:
+  - state: open
+    title: "Task"
+    custom_fields:
+      valid: "ok"
+warnings:
+  - message: "malformed field"

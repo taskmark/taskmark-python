@@ -1,0 +1,6 @@
+target:
+  title: "Weekly review"
+changes:
+  state: cancelled
+expected_result:
+  status: success

@@ -1,0 +1,8 @@
+tasks:
+  - title: Task
+    state: open
+    project_path: parent/child
+    explicit_project_path: parent/child
+    file: input.md
+    line: 2
+    indent: 0

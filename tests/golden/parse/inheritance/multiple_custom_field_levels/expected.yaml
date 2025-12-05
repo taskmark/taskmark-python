@@ -1,0 +1,19 @@
+tasks:
+  - title: Task with custom
+    state: open
+    custom_fields:
+      env: dev
+      region: us
+      priority: high
+      team: backend
+      key: value
+    inherited_custom_fields:
+      env: dev
+      region: us
+      priority: high
+      team: backend
+    explicit_custom_fields:
+      key: value
+    file: input.md
+    line: 7
+    indent: 0

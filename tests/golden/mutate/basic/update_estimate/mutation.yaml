@@ -1,0 +1,6 @@
+target:
+  title: "Task with estimate"
+changes:
+  estimate_minutes: 240
+expected_result:
+  status: success

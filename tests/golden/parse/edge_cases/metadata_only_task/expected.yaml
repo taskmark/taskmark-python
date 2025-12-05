@@ -1,0 +1,7 @@
+tasks:
+  - state: open
+    title: ""
+    estimate_minutes: 120
+    assignees: ["alice"]
+    tags: ["urgent"]
+    due_date: "2025-01-15"

@@ -1,0 +1,26 @@
+tasks:
+  - title: Under level 2
+    state: open
+    project_path: project1/project2
+    tags:
+      - tag1
+      - tag2
+    inherited_project_path: project1/project2
+    inherited_tags:
+      - tag1
+      - tag2
+    file: input.md
+    line: 5
+    indent: 0
+
+  - title: Under new level 1
+    state: open
+    project_path: project3
+    tags:
+      - tag3
+    inherited_project_path: project3
+    inherited_tags:
+      - tag3
+    file: input.md
+    line: 9
+    indent: 0
