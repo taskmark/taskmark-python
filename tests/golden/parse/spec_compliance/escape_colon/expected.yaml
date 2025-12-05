@@ -1,0 +1,12 @@
+# Spec requires: \: should produce literal colon, not key:value
+# Note: tokens are joined with spaces due to line-based parsing
+# The key behavior is that \: is NOT parsed as key:value metadata
+tasks:
+  - state: open
+    title: "Ratio 1 :1 for display"
+  - state: open
+    title: "Time 10 :30:00 format"
+  - state: open
+    title: "Use but not escaped :value as metadata"
+    custom_fields:
+      key: "value"

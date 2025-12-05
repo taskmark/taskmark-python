@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from datetime import datetime
 from typing import Any, ClassVar
 
 from lark import Token, Transformer, Tree, v_args
@@ -13,6 +14,23 @@ from taskmark._types import (
     ParsedTask,
     TaskState,
 )
+
+
+def _is_valid_date(date_str: str) -> bool:
+    """Check if a date string is a valid date.
+
+    Supports YYYY-MM-DD and YYYY-MM-DDTHH:MM:SS formats.
+    Returns False for invalid dates like 2025-02-30 or 2025-13-01.
+    """
+    # Extract just the date part (before T if present)
+    date_part = date_str.split("T")[0] if "T" in date_str else date_str
+
+    try:
+        # Parse as date to validate
+        datetime.strptime(date_part, "%Y-%m-%d")
+        return True
+    except ValueError:
+        return False
 
 
 class TaskmarkTransformer(Transformer[Token, Any]):
@@ -61,20 +79,32 @@ class TaskmarkTransformer(Transformer[Token, Any]):
             key, _, rest = value.partition(":")
             # Strip surrounding quotes from value
             val = rest[1:-1] if rest.startswith('"') and rest.endswith('"') else rest
+            # Unescape escaped quotes and backslashes: \" -> ", \\ -> \
+            val = val.replace('\\"', '"').replace("\\\\", "\\")
             return ("keyvalue", key, val)
         elif token.type == "KEYVALUE":
             key, _, val = value.partition(":")
-            # Detect malformed fields (multiple colons that aren't URLs)
+            # Detect malformed fields (multiple colons that aren't URLs or ISO datetimes)
+            # ISO datetime format: 2024-03-15T09:00 or 2024-03-15T09:00:30
             if ":" in val and not val.startswith(("http://", "https://", "//")):
-                return ("malformed_keyvalue", key, val)
+                # Check if it looks like an ISO datetime (contains T followed by time)
+                if "T" not in val or not re.match(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}", val):
+                    return ("malformed_keyvalue", key, val)
             return ("keyvalue", key, val)
         elif token.type == "DATE_POSITION":
             # Date at start of line becomes planned_date (for open) or done_date (for done)
-            return ("date_position", value)
+            # Validate the date - invalid dates become regular words
+            if _is_valid_date(value):
+                return ("date_position", value)
+            else:
+                return ("invalid_date", value)
         elif token.type == "ESCAPED":
             # Escaped markers: john\@example.com -> john@example.com
-            # Remove all backslashes before @, #, +
-            cleaned = re.sub(r"\\([@#+])", r"\1", value)
+            # Remove backslashes before @, #, +, :
+            # Handle \\ -> \ (double backslash to single)
+            cleaned = re.sub(r"\\\\", "\x00", value)  # Temporarily replace \\
+            cleaned = re.sub(r"\\([@#+:])", r"\1", cleaned)  # Remove \ before markers
+            cleaned = cleaned.replace("\x00", "\\")  # Restore single backslash
             return ("word", cleaned)
         else:
             # WORD - regular text
@@ -132,6 +162,10 @@ class TaskmarkTransformer(Transformer[Token, Any]):
                         planned_date = item[1]
                     elif done_date is None:
                         done_date = item[1]
+                elif kind == "invalid_date":
+                    # Invalid date becomes part of title and generates warning
+                    title_parts.append(item[1])
+                    warnings.append(f"invalid date '{item[1]}'")
                 elif kind == "keyvalue":
                     key, val = item[1], item[2]
                     if key == "due":
@@ -154,9 +188,14 @@ class TaskmarkTransformer(Transformer[Token, Any]):
         # Extract line number from tree metadata
         line = tree.meta.line if tree.meta and hasattr(tree.meta, "line") else 0
 
+        # Build title and check if empty
+        title = " ".join(title_parts)
+        if not title:
+            warnings.append("empty title")
+
         return ParsedTask(
             state=state.value,
-            title=" ".join(title_parts),
+            title=title,
             line=line,
             indent=indent,
             warnings=warnings,

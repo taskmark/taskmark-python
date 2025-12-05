@@ -1,0 +1,18 @@
+# Spec says headers should NOT support @assignees
+# But implementation DOES support them - this documents current behavior
+# Either: update spec to allow assignees, or remove from implementation
+#
+# This test documents CURRENT BEHAVIOR (not spec-compliant)
+# If we want spec compliance, assignees should NOT be inherited
+tasks:
+  - state: open
+    title: "Task inherits assignees from header"
+    project_path: "project"
+    inherited_project_path: "project"
+    # SPEC VIOLATION: These assignees come from the header
+    assignees:
+      - alice
+      - bob
+    inherited_assignees:
+      - alice
+      - bob

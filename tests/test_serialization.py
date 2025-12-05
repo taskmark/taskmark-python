@@ -129,11 +129,11 @@ class TestToMarkdown:
         assert task.to_markdown() == "[!] Blocked"
 
     def test_done_with_dates(self) -> None:
-        """Done tasks include created and done dates after checkbox."""
+        """Done tasks include planned and done dates as positional after checkbox."""
         task = Task(
             state="done",
             title="Completed task",
-            created_date="2024-03-01",
+            planned_date="2024-03-01",
             done_date="2024-03-05",
         )
         assert task.to_markdown() == "[x] 2024-03-01 2024-03-05 Completed task"
@@ -208,9 +208,9 @@ class TestToMarkdown:
         assert task.to_markdown() == "[ ] Task due:2024-12-15"
 
     def test_planned_date(self) -> None:
-        """Planned date formatted as planned:YYYY-MM-DD."""
+        """Planned date formatted as positional date for open tasks."""
         task = Task(state="open", title="Task", planned_date="2024-12-20")
-        assert task.to_markdown() == "[ ] Task planned:2024-12-20"
+        assert task.to_markdown() == "[ ] 2024-12-20 Task"
 
     def test_recurrence(self) -> None:
         """Recurrence formatted as repeat:pattern."""

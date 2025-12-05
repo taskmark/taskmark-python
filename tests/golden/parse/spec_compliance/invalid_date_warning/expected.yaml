@@ -1,0 +1,19 @@
+# Spec requires: malformed dates should be warned and ignored
+# Expected behavior: date becomes part of title, warning is emitted
+tasks:
+  - state: open
+    title: "2025-13-45 Invalid month and day"
+  - state: open
+    title: "2025-02-30 February 30th doesn't exist"
+
+warnings:
+  # Lines 4-5 are list items in description (not checkboxes)
+  - message: "List item without checkbox"
+    line: 4
+  - message: "List item without checkbox"
+    line: 5
+  # Invalid dates
+  - message: "invalid date"
+    line: 7
+  - message: "invalid date"
+    line: 8

@@ -1,0 +1,13 @@
+# Spec requires: [x] (priority) planned_date done_date description
+# This test validates parsing of done tasks with priority and both dates
+tasks:
+  - state: done
+    title: "Task with priority and both dates"
+    priority: "A"
+    planned_date: "2024-03-01"
+    done_date: "2024-03-05"
+  - state: done
+    title: "Another prioritized done task"
+    priority: "B"
+    planned_date: "2024-03-10"
+    done_date: "2024-03-15"

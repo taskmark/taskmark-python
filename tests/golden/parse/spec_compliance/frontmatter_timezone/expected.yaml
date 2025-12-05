@@ -1,0 +1,15 @@
+# Spec requires: timezone from frontmatter should affect date parsing
+# Currently: frontmatter is parsed but timezone not applied
+# This test documents expected behavior - implementation should use timezone
+frontmatter:
+  timezone: America/New_York
+  locale: en_US
+
+tasks:
+  - state: open
+    title: "Meeting"
+    due_date: "2024-03-15"
+    # NOTE: If timezone were applied, this might be stored differently
+    # or converted to UTC. The spec doesn't fully specify this behavior.
+    # This test currently PASSES but serves to document that frontmatter
+    # timezone/locale fields are parsed but not applied to date handling.

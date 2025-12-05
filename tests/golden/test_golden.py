@@ -38,7 +38,7 @@ PARSE_DIR = GOLDEN_DIR / "parse"
 MUTATE_DIR = GOLDEN_DIR / "mutate"
 
 # Categories within parse/
-PARSE_CATEGORIES = ["basic", "metadata", "inheritance", "realworld", "multifile", "edge_cases"]
+PARSE_CATEGORIES = ["basic", "metadata", "inheritance", "realworld", "multifile", "edge_cases", "spec_compliance"]
 
 
 def discover_parse_tests() -> list[tuple[str, Path]]:

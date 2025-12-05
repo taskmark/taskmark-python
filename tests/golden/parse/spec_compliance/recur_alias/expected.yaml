@@ -1,0 +1,11 @@
+# Spec only documents "repeat:" - not "recur:"
+# This test documents CURRENT BEHAVIOR where both work
+# Either: document recur: in spec, or remove from implementation
+tasks:
+  - state: open
+    title: "Daily standup"
+    recurrence: "daily"
+  - state: open
+    title: "Weekly sync"
+    # UNDOCUMENTED: recur: works same as repeat:
+    recurrence: "weekly"

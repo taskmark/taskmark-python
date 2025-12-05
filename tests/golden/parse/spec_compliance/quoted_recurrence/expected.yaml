@@ -1,0 +1,12 @@
+# Spec shows quoted natural language recurrence patterns
+# Currently UNTESTED - this validates parsing works correctly
+tasks:
+  - state: open
+    title: "Daily status report"
+    recurrence: "weekdays at 9am"
+  - state: open
+    title: "Team sync"
+    recurrence: "every other tuesday"
+  - state: open
+    title: "Monthly review"
+    recurrence: "last friday of month"

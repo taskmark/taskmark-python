@@ -1,4 +1,4 @@
 # Tasks
 
-- [-] Weekly review planned:2025-01-20 repeat:weekly
+- [-] 2025-01-20 Weekly review repeat:weekly
 - [ ] Other task

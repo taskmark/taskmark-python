@@ -1,0 +1,9 @@
+# Spec requires: \\ should produce literal backslash
+# \\@ produces space before @ (token boundary), @user becomes literal
+# \\\\ becomes single backslash
+tasks:
+  - state: open
+    title: "Escape before metadata \\@user still works"
+    assignees: ["alice"]
+  - state: open
+    title: "Double backslash \\\\becomes single"

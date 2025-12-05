@@ -1,0 +1,11 @@
+# Spec requires: \" should escape quotes inside double-quoted values
+# This tests whether escaped quotes within key:value quoted strings work
+tasks:
+  - state: open
+    title: "Task with"
+    custom_fields:
+      note: 'He said "hello" to me'
+  - state: open
+    title: "Task with"
+    custom_fields:
+      desc: 'Line with "quotes" inside'

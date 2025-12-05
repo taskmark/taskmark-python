@@ -1,0 +1,18 @@
+# Spec requires: dateparser library for natural language dates
+# Currently: natural language dates are stored as-is in due_date (not parsed to actual dates)
+# This test documents current behavior where strings are stored without conversion
+#
+# NOTE: If dateparser were integrated, these would be converted to actual ISO dates
+tasks:
+  - state: open
+    title: "Meeting"
+    due_date: "next friday"
+  - state: open
+    title: "Deadline"
+    due_date: "in 2 weeks"
+  - state: open
+    title: "Review"
+    due_date: "tomorrow at 3pm"
+  - state: open
+    title: "Standup"
+    due_date: "every monday at 9am"

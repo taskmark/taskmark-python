@@ -1,0 +1,49 @@
+# Spec requires: title must be 1+ chars
+# Currently FAILING: empty titles with only metadata are accepted
+# All these should generate warnings for empty titles
+tasks:
+  - state: open
+    title: ""
+    assignees: ["alice"]
+  - state: open
+    title: ""
+    tags: ["urgent"]
+  - state: open
+    title: ""
+    project_path: "project"
+    explicit_project_path: "project"
+  - state: open
+    title: ""
+    due_date: "2024-03-15"
+  - state: open
+    title: ""
+    assignees: ["alice"]
+    tags: ["tag"]
+    project_path: "proj"
+    explicit_project_path: "proj"
+    due_date: "2024-03-15"
+    estimate_minutes: 120
+  - state: open
+    title: ""
+    priority: "A"
+  - state: open
+    title: ""
+    priority: "A"
+    assignees: ["alice"]
+    tags: ["tag"]
+
+warnings:
+  - message: "empty title"
+    line: 6
+  - message: "empty title"
+    line: 7
+  - message: "empty title"
+    line: 8
+  - message: "empty title"
+    line: 9
+  - message: "empty title"
+    line: 10
+  - message: "empty title"
+    line: 11
+  - message: "empty title"
+    line: 12

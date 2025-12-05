@@ -11,13 +11,13 @@
 
 ### Frontend +ui
 
-- [x] 2025-01-15 (A) Build dashboard @charlie @alice #feature due:2025-02-01 priority:high
-- [ ] Setup tooling planned:2025-01-10
+- [x] (A) 2025-01-15 Build dashboard @charlie @alice #feature due:2025-02-01 priority:high
+- [ ] 2025-01-10 Setup tooling
 
 ## Sprint 2 +sprint2
 
 - [x] 2025-01-15 Mobile app ~20h env:staging
-- [ ] Mobile app ~20h planned:2025-01-22 repeat:weekly
+- [ ] 2025-01-22 Mobile app ~20h repeat:weekly
 - [ ] Low priority task
 
 # Standalone

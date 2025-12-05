@@ -250,15 +250,21 @@ class Task:
         checkbox = STATE_TO_CHECKBOX.get(self.state, "[ ]")
         parts.append(checkbox)
 
-        # For done tasks, dates come right after checkbox (positional format)
-        if self.state == "done":
-            if self.created_date:
-                parts.append(self.created_date)
-            if self.done_date:
-                parts.append(self.done_date)
-
+        # Priority comes after checkbox (for all states)
         if self.priority:
             parts.append(f"({self.priority})")
+
+        # For done tasks, positional dates come after priority: [x] (A) planned done title
+        # For open tasks, positional date is planned_date only
+        if self.state == "done":
+            if self.planned_date:
+                parts.append(self.planned_date)
+            if self.done_date:
+                parts.append(self.done_date)
+        else:
+            # Open/blocked/cancelled: positional planned_date only
+            if self.planned_date:
+                parts.append(self.planned_date)
 
         parts.append(self.title)
 
@@ -279,8 +285,6 @@ class Task:
 
         if self.due_date:
             parts.append(f"due:{self.due_date}")
-        if self.planned_date:
-            parts.append(f"planned:{self.planned_date}")
         if self.recurrence:
             if " " in self.recurrence:
                 parts.append(f'repeat:"{self.recurrence}"')

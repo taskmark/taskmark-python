@@ -1,0 +1,14 @@
+# Spec requires: locale from frontmatter should affect date parsing
+# Currently: frontmatter is parsed and stored but not applied
+# This test documents that frontmatter IS parsed correctly
+frontmatter:
+  timezone: Europe/London
+  locale: en_GB
+
+tasks:
+  - state: open
+    title: "Task one"
+    due_date: "2024-03-15"
+  - state: open
+    title: "Task two"
+    planned_date: "2024-06-01"
