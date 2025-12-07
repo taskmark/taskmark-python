@@ -1,0 +1,8 @@
+target:
+  title: "Paris meeting with explicit offset"
+changes:
+  state: done
+expected_result:
+  status: success
+options:
+  today: "2024-03-20"

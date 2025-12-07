@@ -1,6 +1,6 @@
 # Spec Compliance: Done Task Date Order
 
-Per spec, done tasks should output: [x] (priority) planned_date done_date title
+Done tasks now use key:value syntax: [x] title planned:date done:date
 
-- [ ] 2024-03-01 Simple task with planned date
-- [ ] (B) 2024-03-01 Priority task with planned date
+- [ ] Simple task with planned date planned:2024-03-01
+- [ ] (B) Priority task with planned date planned:2024-03-01

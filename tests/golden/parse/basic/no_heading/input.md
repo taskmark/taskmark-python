@@ -1,2 +1,2 @@
 - [ ] Task without heading
-- [x] 2025-01-15 Another task
+- [x] Another task planned:2025-01-15

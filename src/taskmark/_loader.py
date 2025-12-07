@@ -20,6 +20,8 @@ from taskmark._types import (
     TaskStore,
     Warning,
 )
+from taskmark._types import ParsedHeading as _ParsedHeading
+from taskmark._types import ParsedTask as _ParsedTask
 
 if TYPE_CHECKING:
     from lark import Lark
@@ -122,22 +124,29 @@ def load_file_tree(
     loaded.add(path)
 
     # Read file content
-    content = path.read_text(encoding="utf-8")
+    original_content = path.read_text(encoding="utf-8")
 
-    # Extract front matter if this is the root file
+    # Extract front matter from all files (each file has its own frontmatter)
+    content, file_frontmatter, fm_warnings, frontmatter_line_offset = _extract_frontmatter(
+        original_content, str(path)
+    )
+    warnings.extend(fm_warnings)
+
+    # Only set the return frontmatter for root file
     if is_root:
-        content, frontmatter, fm_warnings = _extract_frontmatter(content, str(path))
-        warnings.extend(fm_warnings)
+        frontmatter = file_frontmatter
 
-    lines = content.split("\n")
+    # Use original content for lines (preserves frontmatter for writing)
+    lines = original_content.split("\n")
 
-    # Create FileInfo
+    # Create FileInfo with its own frontmatter
     file_info = FileInfo(
         path=path,
         content=content,
         lines=lines,
         linked_from=linked_from,
         link_line=link_line,
+        frontmatter=file_frontmatter,
     )
     files: dict[Path, FileInfo] = {path: file_info}
 
@@ -157,9 +166,55 @@ def load_file_tree(
         tree = parser.parse(parse_content)
         items = transformer.transform(tree)
 
+        # Adjust line numbers for frontmatter offset
+        # (parser sees content without frontmatter, but we need original line numbers)
+        if frontmatter_line_offset > 0:
+            adjusted_items: list[_ParsedTask | _ParsedHeading] = []
+            for item in items:
+                if isinstance(item, _ParsedTask):
+                    adjusted_items.append(
+                        _ParsedTask(
+                            state=item.state,
+                            title=item.title,
+                            line=item.line + frontmatter_line_offset,
+                            indent=item.indent,
+                            warnings=item.warnings,
+                            priority=item.priority,
+                            estimate_minutes=item.estimate_minutes,
+                            due_date=item.due_date,
+                            done_date=item.done_date,
+                            planned_date=item.planned_date,
+                            paused_date=item.paused_date,
+                            created_date=item.created_date,
+                            started_date=item.started_date,
+                            recurrence=item.recurrence,
+                            projects=item.projects,
+                            tags=item.tags,
+                            assignees=item.assignees,
+                            custom_fields=item.custom_fields,
+                        )
+                    )
+                elif isinstance(item, _ParsedHeading):
+                    adjusted_items.append(
+                        _ParsedHeading(
+                            level=item.level,
+                            text=item.text,
+                            projects=item.projects,
+                            tags=item.tags,
+                            assignees=item.assignees,
+                            custom_fields=item.custom_fields,
+                            line=item.line + frontmatter_line_offset,
+                        )
+                    )
+            items = adjusted_items
+
         # Find link positions in the content
+        # Note: parse_links uses stripped content, so adjust line numbers by frontmatter offset
         link_positions = parse_links(content)
-        link_map = {line_num: (text, link_path) for line_num, text, link_path in link_positions}
+        link_map = {
+            line_num + frontmatter_line_offset: (text, link_path)
+            for line_num, text, link_path in link_positions
+        }
 
         # Process items, inserting linked file contents at link positions
         current_line = 0

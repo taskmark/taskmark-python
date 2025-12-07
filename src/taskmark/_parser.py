@@ -59,7 +59,7 @@ _FRONTMATTER_PATTERN = re.compile(r"^---\s*\n(.*?)\n---\s*\n", re.DOTALL)
 
 def _extract_frontmatter(
     content: str, source_file: str | None
-) -> tuple[str, Frontmatter | None, list[Warning]]:
+) -> tuple[str, Frontmatter | None, list[Warning], int]:
     """Extract and parse YAML front matter from content.
 
     Args:
@@ -67,16 +67,21 @@ def _extract_frontmatter(
         source_file: Source file for warning reporting
 
     Returns:
-        Tuple of (content_without_frontmatter, frontmatter, warnings)
+        Tuple of (content_without_frontmatter, frontmatter, warnings, frontmatter_line_count)
+        frontmatter_line_count is the number of lines occupied by frontmatter (0 if none)
     """
     warnings: list[Warning] = []
 
     match = _FRONTMATTER_PATTERN.match(content)
     if not match:
-        return content, None, warnings
+        return content, None, warnings, 0
 
     yaml_content = match.group(1)
     remaining_content = content[match.end() :]
+
+    # Count lines in frontmatter (the matched portion)
+    frontmatter_text = content[: match.end()]
+    frontmatter_line_count = frontmatter_text.count("\n")
 
     try:
         data = yaml.safe_load(yaml_content)
@@ -88,13 +93,15 @@ def _extract_frontmatter(
                     source_file=source_file,
                 )
             )
-            return remaining_content, None, warnings
+            return remaining_content, None, warnings, frontmatter_line_count
 
         frontmatter = Frontmatter(
             timezone=data.get("timezone"),
             locale=data.get("locale"),
+            date_format=data.get("date_format"),
+            datetime_format=data.get("datetime_format"),
         )
-        return remaining_content, frontmatter, warnings
+        return remaining_content, frontmatter, warnings, frontmatter_line_count
 
     except yaml.YAMLError as e:
         warnings.append(
@@ -104,7 +111,7 @@ def _extract_frontmatter(
                 source_file=source_file,
             )
         )
-        return remaining_content, None, warnings
+        return remaining_content, None, warnings, frontmatter_line_count
 
 
 def parse_string(
@@ -129,7 +136,7 @@ def parse_string(
     tasks: list[Task] = []
 
     # Extract front matter if present
-    content, frontmatter, fm_warnings = _extract_frontmatter(content, source_file)
+    content, frontmatter, fm_warnings, _fm_lines = _extract_frontmatter(content, source_file)
     warnings.extend(fm_warnings)
 
     # Detect potential malformed tasks (list items without checkboxes)

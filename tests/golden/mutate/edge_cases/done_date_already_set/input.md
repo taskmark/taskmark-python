@@ -1,3 +1,3 @@
 # TODO
 
-- [x] 2024-12-01 Task with explicit done date
+- [x] Task with explicit done date done:2024-12-01

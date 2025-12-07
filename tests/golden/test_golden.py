@@ -38,7 +38,15 @@ PARSE_DIR = GOLDEN_DIR / "parse"
 MUTATE_DIR = GOLDEN_DIR / "mutate"
 
 # Categories within parse/
-PARSE_CATEGORIES = ["basic", "metadata", "inheritance", "realworld", "multifile", "edge_cases", "spec_compliance"]
+PARSE_CATEGORIES = [
+    "basic",
+    "metadata",
+    "inheritance",
+    "realworld",
+    "multifile",
+    "edge_cases",
+    "spec_compliance",
+]
 
 
 def discover_parse_tests() -> list[tuple[str, Path]]:
@@ -311,6 +319,8 @@ def _assert_parse_result(result: taskmark.TaskStore, expected_yaml: Path, base_d
                 actual_frontmatter["timezone"] = fm.timezone
             if fm.locale is not None:
                 actual_frontmatter["locale"] = fm.locale
+            if fm.date_format is not None:
+                actual_frontmatter["date_format"] = fm.date_format
         expected_frontmatter = expected["frontmatter"]
         assert actual_frontmatter == expected_frontmatter, (
             f"Frontmatter mismatch:\n"

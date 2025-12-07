@@ -1,0 +1,13 @@
+# Spec requires: Unknown fields MUST be ignored
+# Per spec section 1.1: only timezone, locale, date_format are recognized
+frontmatter:
+  timezone: America/New_York
+  locale: en_US
+  date_format: "%Y-%m-%d"
+
+tasks:
+  - state: open
+    title: "Task after frontmatter with unknown fields"
+
+# No warnings for unknown fields - they are silently ignored
+warnings: []

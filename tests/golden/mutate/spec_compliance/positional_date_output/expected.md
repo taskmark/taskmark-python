@@ -1,3 +1,3 @@
 # Spec Compliance: Positional Date Output
 
-- [x] (A) 2024-03-01 2024-03-05 Task with priority
+- [x] (A) Task with priority planned:2024-03-01 done:2024-03-05

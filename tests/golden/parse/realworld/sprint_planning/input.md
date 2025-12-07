@@ -7,7 +7,7 @@
   - [ ] Research rate limiting libraries ~30m
   - [ ] Implement middleware ~1h
   - [ ] Write tests ~30m
-- [x] 2024-12-01 2024-12-03 Fix database connection pooling #bugfix
+- [x] Fix database connection pooling #bugfix planned:2024-12-01 done:2024-12-03
 
 ## Frontend +frontend
 

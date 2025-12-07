@@ -1,5 +1,5 @@
 # Spec Compliance: Priority and Date Order
 
-Per spec section 9, order is: [x] (priority) planned_date done_date title
+Dates use key:value syntax: [x] (priority) title planned:date done:date
 
-- [x] (A) 2024-03-01 2024-03-10 High priority with planned date
+- [x] (A) High priority with planned date planned:2024-03-01 done:2024-03-10

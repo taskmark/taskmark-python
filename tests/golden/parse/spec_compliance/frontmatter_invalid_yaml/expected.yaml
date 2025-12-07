@@ -1,0 +1,11 @@
+# Spec requires: Invalid YAML MUST warn, MUST NOT fail parsing
+# Per spec section 1.1: parsing continues with frontmatter = None
+tasks:
+  - state: open
+    title: "Task should still parse correctly"
+  - state: done
+    title: "Done task works too"
+
+warnings:
+  - line: 1
+    message_contains: "Invalid YAML"

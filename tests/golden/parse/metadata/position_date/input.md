@@ -1,2 +1,2 @@
 # TODO
-- [ ] 2024-03-15 Task with planned date
+- [ ] Task with planned date planned:2024-03-15

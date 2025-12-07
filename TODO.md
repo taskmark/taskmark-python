@@ -1,30 +1,30 @@
 # TODO
 
-Future enhancements and spec clarifications for taskmark-python.
+Future enhancements for taskmark-python.
 
 ## Future Enhancements +taskmark-python
 
-### Natural Language Date Parsing
+### Date Parsing and Serialization
 
-The spec (Section 11.1) mentions dateparser integration for natural language dates like `due:"next friday"`. Currently these are stored as-is without parsing.
+Dates should be parsed flexibly and serialized consistently per-file.
 
-- [ ] Integrate `dateparser` or `parsedatetime` library #enhancement
-- [ ] Parse natural language dates in `due:`, `planned:`, etc. #enhancement
-- [ ] Respect frontmatter `locale` setting #enhancement
+**Parsing:**
+- [ ] Use `dateparser` to parse any date format (ISO, natural language, localized) #enhancement
+- [ ] Use frontmatter `locale` for parsing natural language dates and recurrence patterns #enhancement
+- [ ] Use frontmatter `timezone` to create timezone-aware `pendulum` datetime objects #enhancement
+- [ ] Store all dates in memory as `pendulum` datetime objects with timezone info #enhancement
 
-### Frontmatter Timezone/Locale Application
+**Serialization:**
+- [ ] Default to ISO 8601 format (`YYYY-MM-DD`) when writing dates #enhancement
+- [ ] If `locale` is set (without `date_format`), use locale's default date format #enhancement
+- [ ] If `date_format` is set, use it (overrides locale default) #enhancement
+- [ ] Frontmatter settings (`timezone`, `locale`, `date_format`) only apply to that file, not imported files #enhancement
 
-The spec (Section 1.1) states that `locale` and `timezone` from frontmatter should be applied to date/time parsing. Currently these values are parsed and stored but not used.
-
-- [ ] Apply `timezone` to datetime parsing #enhancement
-- [ ] Apply `locale` to natural language date parsing #enhancement
-- [ ] Store parsed datetimes with timezone info #enhancement
-
-## Spec Clarifications Needed +taskmark-spec
-
-These items work in the implementation but aren't documented in the spec. Consider updating the spec to document these behaviors.
-
-- [ ] Document `@user` assignees in headers #documentation
-- [ ] Document `recur:` alias for `repeat:` #documentation
-- [ ] Document `.` support in project names (e.g., `+app/v1.2.3`) #documentation
-- [ ] Document provenance fields (`explicit_*`, `inherited_*`) #documentation
+**Example frontmatter:**
+```yaml
+---
+timezone: America/New_York
+locale: en_US           # Uses locale for parsing and defaults to locale date format
+date_format: "%d/%m/%Y" # Optional: overrides locale default format
+---
+```

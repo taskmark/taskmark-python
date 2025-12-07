@@ -1,0 +1,8 @@
+target:
+  title: "Ноябрьская задача"
+changes:
+  state: done
+expected_result:
+  status: success
+options:
+  today: "2024-11-20"

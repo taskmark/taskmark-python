@@ -3,3 +3,4 @@ tasks:
     title: "Task with three dates"
     planned_date: "2025-01-01"
     done_date: "2025-01-02"
+    due_date: "2025-01-03"

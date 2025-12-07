@@ -243,8 +243,19 @@ class Task:
     # Markdown Serialization
     # ─────────────────────────────────────────────────────────────
 
-    def to_markdown(self, use_explicit_only: bool = True) -> str:
-        """Serialize task to markdown (without indent/bullet)."""
+    def to_markdown(
+        self,
+        use_explicit_only: bool = True,
+        frontmatter: Frontmatter | None = None,
+    ) -> str:
+        """Serialize task to markdown (without indent/bullet).
+
+        Args:
+            use_explicit_only: Use explicit fields only (not inherited)
+            frontmatter: Frontmatter with date_format and timezone for formatting
+        """
+        from taskmark._dates import format_date
+
         parts: list[str] = []
 
         checkbox = STATE_TO_CHECKBOX.get(self.state, "[ ]")
@@ -254,18 +265,7 @@ class Task:
         if self.priority:
             parts.append(f"({self.priority})")
 
-        # For done tasks, positional dates come after priority: [x] (A) planned done title
-        # For open tasks, positional date is planned_date only
-        if self.state == "done":
-            if self.planned_date:
-                parts.append(self.planned_date)
-            if self.done_date:
-                parts.append(self.done_date)
-        else:
-            # Open/blocked/cancelled: positional planned_date only
-            if self.planned_date:
-                parts.append(self.planned_date)
-
+        # Title comes after checkbox/priority
         parts.append(self.title)
 
         if self.estimate_minutes:
@@ -283,37 +283,62 @@ class Task:
         for tag in tags:
             parts.append(f"#{tag}")
 
+        # All dates use key:value syntax with quoting for spaces
+        if self.planned_date:
+            formatted = format_date(self.planned_date, frontmatter)
+            parts.append(self._format_keyvalue("planned", formatted))
+        if self.done_date:
+            formatted = format_date(self.done_date, frontmatter)
+            parts.append(self._format_keyvalue("done", formatted))
         if self.due_date:
-            parts.append(f"due:{self.due_date}")
-        if self.recurrence:
-            if " " in self.recurrence:
-                parts.append(f'repeat:"{self.recurrence}"')
-            else:
-                parts.append(f"repeat:{self.recurrence}")
+            formatted = format_date(self.due_date, frontmatter)
+            parts.append(self._format_keyvalue("due", formatted))
+        if self.created_date:
+            formatted = format_date(self.created_date, frontmatter)
+            parts.append(self._format_keyvalue("created", formatted))
         if self.started_date:
-            parts.append(f"started:{self.started_date}")
+            formatted = format_date(self.started_date, frontmatter)
+            parts.append(self._format_keyvalue("started", formatted))
         if self.paused_date:
-            parts.append(f"paused:{self.paused_date}")
+            formatted = format_date(self.paused_date, frontmatter)
+            parts.append(self._format_keyvalue("paused", formatted))
+
+        if self.recurrence:
+            parts.append(self._format_keyvalue("repeat", self.recurrence))
 
         custom = self.explicit_custom_fields if use_explicit_only else self.custom_fields
         for key, value in custom.items():
-            if " " in value:
-                parts.append(f'{key}:"{value}"')
-            else:
-                parts.append(f"{key}:{value}")
+            parts.append(self._format_keyvalue(key, value))
 
         return " ".join(parts)
 
-    def to_markdown_line(self, use_explicit_only: bool = True) -> str:
+    @staticmethod
+    def _format_keyvalue(key: str, value: str) -> str:
+        """Format a key:value pair, quoting if value has spaces."""
+        if " " in value:
+            # Escape any quotes in value
+            escaped = value.replace("\\", "\\\\").replace('"', '\\"')
+            return f'{key}:"{escaped}"'
+        return f"{key}:{value}"
+
+    def to_markdown_line(
+        self,
+        use_explicit_only: bool = True,
+        frontmatter: Frontmatter | None = None,
+    ) -> str:
         """Serialize task to full markdown line with indent and bullet."""
         indent = "  " * self.indent
-        return f"{indent}- {self.to_markdown(use_explicit_only)}"
+        return f"{indent}- {self.to_markdown(use_explicit_only, frontmatter)}"
 
-    def to_markdown_block(self, use_explicit_only: bool = True) -> str:
+    def to_markdown_block(
+        self,
+        use_explicit_only: bool = True,
+        frontmatter: Frontmatter | None = None,
+    ) -> str:
         """Serialize task and all subtasks to markdown lines."""
-        lines = [self.to_markdown_line(use_explicit_only)]
+        lines = [self.to_markdown_line(use_explicit_only, frontmatter)]
         for subtask in self.subtasks:
-            lines.append(subtask.to_markdown_block(use_explicit_only))
+            lines.append(subtask.to_markdown_block(use_explicit_only, frontmatter))
         return "\n".join(lines)
 
     @staticmethod
@@ -346,6 +371,7 @@ class FileInfo:
     lines: list[str]
     linked_from: Path | None = None
     link_line: int | None = None
+    frontmatter: Frontmatter | None = None
 
 
 @dataclass
@@ -354,6 +380,8 @@ class Frontmatter:
 
     timezone: str | None = None
     locale: str | None = None
+    date_format: str | None = None
+    datetime_format: str | None = None
 
 
 @dataclass

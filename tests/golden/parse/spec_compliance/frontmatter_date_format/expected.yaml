@@ -1,0 +1,14 @@
+# Spec requires: date_format from frontmatter for custom output formatting
+# Per spec/frontmatter.md: date_format overrides locale default when both set
+frontmatter:
+  locale: en_GB
+  timezone: Europe/London
+  date_format: "%d/%m/%Y"
+
+tasks:
+  - state: open
+    title: "Project kickoff"
+    due_date: "2024-03-15"
+  - state: open
+    title: "Sprint review"
+    due_date: "2024-03-22"

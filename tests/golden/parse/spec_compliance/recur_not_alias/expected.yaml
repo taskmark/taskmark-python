@@ -1,0 +1,10 @@
+# Spec only documents "repeat:" - "recur:" is treated as custom field
+tasks:
+  - state: open
+    title: "Daily standup"
+    recurrence: "daily"
+  - state: open
+    title: "Weekly sync"
+    # recur: is a custom field, not recurrence
+    custom_fields:
+      recur: "weekly"

@@ -1,2 +1,2 @@
 # TODO
-- [x] 2024-03-01 2024-03-05 Completed task
+- [x] Completed task planned:2024-03-01 done:2024-03-05

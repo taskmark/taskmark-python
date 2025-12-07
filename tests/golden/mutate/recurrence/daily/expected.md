@@ -1,5 +1,5 @@
 # Tasks
 
-- [x] 2025-01-15 2025-01-15 Daily standup
-- [ ] 2025-01-16 Daily standup repeat:daily
+- [x] Daily standup planned:2025-01-15 done:2025-01-15
+- [ ] Daily standup planned:2025-01-16 repeat:daily
 - [ ] Other task

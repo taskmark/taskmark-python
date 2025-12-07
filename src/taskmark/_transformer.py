@@ -91,13 +91,6 @@ class TaskmarkTransformer(Transformer[Token, Any]):
                 if "T" not in val or not re.match(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}", val):
                     return ("malformed_keyvalue", key, val)
             return ("keyvalue", key, val)
-        elif token.type == "DATE_POSITION":
-            # Date at start of line becomes planned_date (for open) or done_date (for done)
-            # Validate the date - invalid dates become regular words
-            if _is_valid_date(value):
-                return ("date_position", value)
-            else:
-                return ("invalid_date", value)
         elif token.type == "ESCAPED":
             # Escaped markers: john\@example.com -> john@example.com
             # Remove backslashes before @, #, +, :
@@ -156,16 +149,6 @@ class TaskmarkTransformer(Transformer[Token, Any]):
                 elif kind == "malformed_keyvalue":
                     # Skip malformed fields and record warning
                     warnings.append(f"malformed field '{item[1]}:{item[2]}'")
-                elif kind == "date_position":
-                    # Date at start of task - use as planned_date for first, done_date for second
-                    if planned_date is None:
-                        planned_date = item[1]
-                    elif done_date is None:
-                        done_date = item[1]
-                elif kind == "invalid_date":
-                    # Invalid date becomes part of title and generates warning
-                    title_parts.append(item[1])
-                    warnings.append(f"invalid date '{item[1]}'")
                 elif kind == "keyvalue":
                     key, val = item[1], item[2]
                     if key == "due":
@@ -180,7 +163,7 @@ class TaskmarkTransformer(Transformer[Token, Any]):
                         planned_date = val
                     elif key == "paused":
                         paused_date = val
-                    elif key in ("recur", "repeat"):
+                    elif key == "repeat":
                         recurrence = val
                     else:
                         custom_fields[key] = val

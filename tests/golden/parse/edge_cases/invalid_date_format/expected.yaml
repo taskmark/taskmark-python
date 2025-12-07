@@ -1,12 +1,11 @@
-# Invalid dates become part of title, with warning
+# Invalid dates in key:value are stored as-is (validated later during mutation)
 tasks:
   - state: open
-    title: "2025-13-45 Invalid month and day"
+    title: "Task with invalid date"
+    planned_date: "2025-13-45"
   - state: open
-    title: "25-01-15 Short year format"
+    title: "Task with short year"
+    planned_date: "25-01-15"
   - state: open
-    title: "2025/01/15 Wrong separator"
-
-warnings:
-  - message: "invalid date"
-    line: 3
+    title: "Task with wrong separator"
+    planned_date: "2025/01/15"

@@ -5,10 +5,10 @@
 ### Backend +api
 
 - [ ] (A) Design REST API ~4h @alice #architecture due:2025-02-01
-- [x] 2025-01-10 2025-01-12 Implement auth endpoint @bob #security
+- [x] Implement auth endpoint @bob #security planned:2025-01-10 done:2025-01-12
 - [ ] (B) Add rate limiting ~2h #performance
   - [ ] Research libraries ~30m
-  - [x] 2025-01-15 Choose implementation @alice
+  - [x] Choose implementation @alice planned:2025-01-15
 - [!] Database migration blocked #urgent
 
 ### Frontend +ui

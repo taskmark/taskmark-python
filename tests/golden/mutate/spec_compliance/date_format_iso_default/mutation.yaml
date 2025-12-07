@@ -1,0 +1,8 @@
+target:
+  title: "Task without frontmatter"
+changes:
+  state: done
+expected_result:
+  status: success
+options:
+  today: "2024-03-20"

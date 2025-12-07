@@ -1,0 +1,52 @@
+# Spec requires: Support for all date fields in task lifecycle
+# Per spec section 2.2: created, started, paused, due dates supported
+tasks:
+  - state: open
+    title: "Implement OAuth2"
+    priority: "A"
+    planned_date: "2024-03-10T09:00"
+    due_date: "2024-03-15T18:00"
+    created_date: "2024-03-01T10:00"
+    started_date: "2024-03-10T09:00"
+    estimate_minutes: 480
+    assignees:
+      - alice
+    project_path: "Auth"
+    explicit_project_path: "Auth"
+    explicit_assignees:
+      - alice
+    custom_fields:
+      type: feature
+      ticket: ENG-4739
+    explicit_custom_fields:
+      type: feature
+      ticket: ENG-4739
+
+  - state: blocked
+    title: "Waiting for API access"
+    priority: "B"
+    planned_date: "2024-03-11T09:00"
+    due_date: "2024-03-20"
+    created_date: "2024-03-05"
+    started_date: "2024-03-11"
+    paused_date: "2024-03-12T10:00"
+    assignees:
+      - bob
+    project_path: "Backend"
+    explicit_project_path: "Backend"
+    explicit_assignees:
+      - bob
+
+  - state: done
+    title: "Write migration script"
+    priority: "C"
+    planned_date: "2024-03-09"
+    done_date: "2024-03-10T17:00"
+    created_date: "2024-03-08"
+    estimate_minutes: 180
+    assignees:
+      - alice
+    project_path: "Database"
+    explicit_project_path: "Database"
+    explicit_assignees:
+      - alice

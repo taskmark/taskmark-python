@@ -66,7 +66,7 @@ dmypy.json
 .DS_Store
 
 # Project specific
-taskmark-planner-data/
+spec
 *.bak
 *.tmp
 

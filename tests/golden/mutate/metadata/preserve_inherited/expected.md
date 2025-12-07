@@ -1,4 +1,4 @@
 # Sprint +backend @team #q4
 
-- [x] 2025-01-15 Task under heading #explicit-tag
+- [x] Task under heading #explicit-tag done:2025-01-15
 - [ ] Other task

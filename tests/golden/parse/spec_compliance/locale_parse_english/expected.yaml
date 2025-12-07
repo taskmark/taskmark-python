@@ -1,0 +1,11 @@
+# Tests parsing with English locale
+# Dates are stored as ISO - the locale only affects output formatting
+frontmatter:
+  locale: en
+  date_format: "%d %B %Y"
+
+tasks:
+  - state: done
+    title: "November task"
+    planned_date: "2024-11-15"
+    done_date: "2024-11-20"

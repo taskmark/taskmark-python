@@ -1,7 +1,6 @@
-# Spec Compliance: Positional Date Order
+# Spec Compliance: Key:Value Date Syntax
 
-Per spec section 9 (lines 382-390), done tasks should have this order:
-  [x] (priority) planned_date done_date description
+Dates should be specified using key:value syntax.
 
-- [x] (A) 2024-03-01 2024-03-05 Task with priority and both dates
-- [x] (B) 2024-03-10 2024-03-15 Another prioritized done task
+- [x] (A) Task with priority and both dates planned:2024-03-01 done:2024-03-05
+- [x] (B) Another prioritized done task planned:2024-03-10 done:2024-03-15

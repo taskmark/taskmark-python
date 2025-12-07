@@ -4,7 +4,7 @@
 
 - [ ] (A) Schedule annual checkup @self due:2024-12-20
 - [ ] Renew gym membership ~30m
-- [x] 2024-11-15 Complete 5K run #fitness
+- [x] Complete 5K run #fitness planned:2024-11-15
 
 ## Home #home
 

@@ -1,4 +1,4 @@
 # TODO
 
 - [ ] Parent task
-    - [x] 2025-01-15 Child task
+    - [x] Child task done:2025-01-15

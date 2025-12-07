@@ -7,6 +7,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from taskmark._types import (
+    Frontmatter,
     PendingChange,
     TaskStore,
     WriteResult,
@@ -41,8 +42,12 @@ def write_updates(store: TaskStore) -> WriteResult:
             result.files_unchanged.append(file_path)
             continue
 
+        # Get frontmatter for this file from FileInfo
+        # Each file has its own frontmatter (no inheritance)
+        frontmatter = file_info.frontmatter
+
         # Write the file
-        modified, lines_changed = _write_file(file_path, file_info.lines, changes)
+        modified, lines_changed = _write_file(file_path, file_info.lines, changes, frontmatter)
 
         if modified:
             result.files_modified.append(file_path)
@@ -77,6 +82,7 @@ def _write_file(
     file_path: Path,
     original_lines: list[str],
     changes: list[tuple[int, PendingChange]],
+    frontmatter: Frontmatter | None = None,
 ) -> tuple[bool, int]:
     """Write changes to a single file atomically.
 
@@ -84,6 +90,7 @@ def _write_file(
         file_path: Path to write to
         original_lines: Original file lines (without newlines)
         changes: List of (line_number, pending_change) tuples
+        frontmatter: Frontmatter with date_format and timezone for formatting
 
     Returns:
         (was_modified, lines_changed_count)
@@ -102,7 +109,7 @@ def _write_file(
             continue
 
         # Generate new line content (without newline)
-        new_line = change.task.to_markdown_line()
+        new_line = change.task.to_markdown_line(frontmatter=frontmatter)
 
         # Replace the line
         if lines[idx] != new_line:
@@ -111,7 +118,7 @@ def _write_file(
 
         # Insert new recurring task if present
         if change.new_recurring_task:
-            new_recurring_line = change.new_recurring_task.to_markdown_line()
+            new_recurring_line = change.new_recurring_task.to_markdown_line(frontmatter=frontmatter)
             # Insert after the current line
             lines.insert(idx + 1, new_recurring_line)
             lines_changed += 1
