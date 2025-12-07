@@ -293,7 +293,7 @@ class Task:
             parts.append(f"@{assignee}")
 
         tags = self.explicit_tags if use_explicit_only else self.tags
-        for tag in tags:
+        for tag in sorted(tags):  # Alphabetically sorted per spec
             parts.append(f"#{tag}")
 
         if self.estimate_minutes:
@@ -324,19 +324,39 @@ class Task:
             parts.append(self._format_keyvalue("done", formatted))
 
         custom = self.explicit_custom_fields if use_explicit_only else self.custom_fields
-        for key, value in custom.items():
-            parts.append(self._format_keyvalue(key, value))
+        for key in sorted(custom.keys()):  # Alphabetically sorted per spec
+            parts.append(self._format_keyvalue(key, custom[key]))
 
         return " ".join(parts)
 
     @staticmethod
     def _format_keyvalue(key: str, value: str) -> str:
-        """Format a key:value pair, quoting if value has spaces."""
-        if " " in value:
-            # Escape any quotes in value
-            escaped = value.replace("\\", "\\\\").replace('"', '\\"')
-            return f'{key}:"{escaped}"'
-        return f"{key}:{value}"
+        """Format a key:value pair with proper quoting/brackets.
+
+        Rules:
+        - URLs (http:// or https://) use angle brackets: url:<https://...>
+        - Dates (ISO format like 2024-03-20 or 2024-03-20T09:00Z) unquoted
+        - Simple alphanumeric values unquoted
+        - Everything else quoted
+        """
+        import re
+
+        # URLs get angle brackets
+        if value.startswith(("http://", "https://")):
+            return f"{key}:<{value}>"
+
+        # ISO date/datetime patterns are unquoted
+        # Matches: 2024-03-20, 2024-03-20T09:00, 2024-03-20T09:00:30, 2024-03-20T09:00Z, 2024-03-20T09:00+05:00
+        if re.match(r"^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?(Z|[+-]\d{2}:\d{2})?)?$", value):
+            return f"{key}:{value}"
+
+        # Simple alphanumeric values (with dots for versions) unquoted
+        if re.match(r"^[\w.]+$", value):
+            return f"{key}:{value}"
+
+        # Quote values with special characters
+        escaped = value.replace("\\", "\\\\").replace('"', '\\"')
+        return f'{key}:"{escaped}"'
 
     def to_markdown_line(
         self,
@@ -581,6 +601,9 @@ class TaskChanges:
     created_date: str | None | _Remove = None
     started_date: str | None | _Remove = None
     recurrence: str | None | _Remove = None
+
+    # Project path: hierarchical project as "path/to/project"
+    project_path: str | None | _Remove = None
 
     # List fields: set to new complete list (None = no change, [] = clear)
     tags: list[str] | None = None

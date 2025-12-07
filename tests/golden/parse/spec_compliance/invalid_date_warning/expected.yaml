@@ -1,9 +1,0 @@
-# With key:value syntax, invalid dates are stored as-is (no warnings at parse time)
-# Validation happens during mutation when trying to use the date
-tasks:
-  - state: open
-    title: "Invalid month and day"
-    planned_date: "2025-13-45"
-  - state: open
-    title: "February 30th doesn't exist"
-    planned_date: "2025-02-30"

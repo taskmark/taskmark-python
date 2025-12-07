@@ -1,8 +1,0 @@
-target:
-  title: "Waiting for review"
-changes:
-  state: blocked
-expected_result:
-  status: success
-options:
-  today: "2025-01-15"

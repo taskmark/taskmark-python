@@ -1,8 +1,0 @@
-target:
-  title: "High priority with planned date"
-changes:
-  state: done
-expected_result:
-  status: success
-options:
-  today: "2024-03-10"

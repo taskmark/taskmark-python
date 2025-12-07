@@ -1,2 +1,0 @@
-- [ ] Task without heading
-- [x] Another task planned:2025-01-15

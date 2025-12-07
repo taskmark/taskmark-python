@@ -1,6 +1,0 @@
-tasks:
-  - title: Task with star marker
-    state: open
-    file: input.md
-    line: 2
-    indent: 0

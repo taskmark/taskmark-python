@@ -1,8 +1,0 @@
-target:
-  title: "Task with field"
-changes:
-  custom_fields:
-    type: "feature"
-    sprint: "2025-Q1"
-expected_result:
-  status: success

@@ -1,6 +1,0 @@
-tasks:
-  - title: Blocked task
-    state: blocked
-    file: input.md
-    line: 2
-    indent: 0

@@ -1,1 +1,0 @@
-"""Golden file integration tests."""

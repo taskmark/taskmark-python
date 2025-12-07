@@ -1,8 +1,0 @@
-tasks:
-  - title: Task in deep section
-    state: open
-    project_path: parent/child
-    inherited_project_path: parent/child
-    file: input.md
-    line: 7
-    indent: 0

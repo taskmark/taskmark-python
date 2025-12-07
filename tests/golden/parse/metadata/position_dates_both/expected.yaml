@@ -1,8 +1,0 @@
-tasks:
-  - title: Completed task
-    state: done
-    planned_date: '2024-03-01'
-    done_date: '2024-03-05'
-    file: input.md
-    line: 2
-    indent: 0

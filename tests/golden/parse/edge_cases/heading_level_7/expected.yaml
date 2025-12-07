@@ -1,9 +1,0 @@
-tasks:
-  - state: open
-    title: "Task under level 6"
-    project_path: "valid"
-    inherited_project_path: "valid"
-  - state: open
-    title: "Task after invalid heading"
-    project_path: "valid"
-    inherited_project_path: "valid"

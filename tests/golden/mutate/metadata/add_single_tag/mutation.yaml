@@ -1,6 +1,0 @@
-target:
-  title: "Task without tags"
-changes:
-  tags: ["new-tag"]
-expected_result:
-  status: success

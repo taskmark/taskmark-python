@@ -31,6 +31,7 @@ content_item: PROJECT
             | PRIORITY
             | DURATION
             | KEYVALUE_QUOTED
+            | KEYVALUE_GREEDY
             | KEYVALUE
             | ESCAPED
             | WORD_COLON
@@ -58,9 +59,17 @@ ASSIGNEE: /@[\w-]+/
 PRIORITY: /\([\w]+\)/
 // Duration: ~2h, ~30m, ~90min, ~2d (min is alias for m)
 DURATION: /~\d+(?:min|[hmd])/
-// Quoted key:value - e.g., desc:"value with spaces" (higher priority)
+// Quoted key:value - e.g., desc:"value with spaces" (highest priority)
 // Supports escaped quotes: desc:"He said \"hello\""
-KEYVALUE_QUOTED.2: /\w+:"(?:[^"\\]|\\.)*"/
+KEYVALUE_QUOTED.3: /\w+:"(?:[^"\\]|\\.)*"/
+// Greedy key:value - captures until next marker (@#+~<) or next key:value pattern
+// e.g., "field:value with spaces field2:x" -> field captures "value with spaces"
+// e.g., "field:value @user" -> field captures "value"
+// Uses lookahead to stop before markers or key: patterns
+// Uses [ ]+ (space only, not \s+) to avoid matching across newlines
+KEYVALUE_GREEDY.2: /\w+:[^\s\n]+(?:[ ]+(?![@#+~<]|\w+:)[^\s\n]+)*/
+// Non-greedy key:value - stops at whitespace (fallback)
+// e.g., "field:val" -> captures "val"
 KEYVALUE: /\w+:\S+/
 // Escaped markers become literal text: \@foo, \#bar, \+baz, \~, \:, \\
 // Can be preceded by non-whitespace (e.g., john\@example.com)

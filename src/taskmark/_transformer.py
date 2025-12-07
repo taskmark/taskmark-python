@@ -86,7 +86,7 @@ class TaskmarkTransformer(Transformer[Token, Any]):
             # Unescape escaped quotes and backslashes: \" -> ", \\ -> \
             val = val.replace('\\"', '"').replace("\\\\", "\\")
             return ("keyvalue", key, val)
-        elif token.type == "KEYVALUE":
+        elif token.type in ("KEYVALUE", "KEYVALUE_GREEDY"):
             key, _, val = value.partition(":")
             # Handle angle-bracket URLs: url:<https://example.com> -> url:https://example.com
             if val.startswith("<") and val.endswith(">"):

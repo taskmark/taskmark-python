@@ -129,14 +129,14 @@ class TestToMarkdown:
         assert task.to_markdown() == "[!] Blocked"
 
     def test_done_with_dates(self) -> None:
-        """Done tasks include planned and done dates as positional after checkbox."""
+        """Done tasks include planned and done dates as key:value pairs."""
         task = Task(
             state="done",
             title="Completed task",
             planned_date="2024-03-01",
             done_date="2024-03-05",
         )
-        assert task.to_markdown() == "[x] 2024-03-01 2024-03-05 Completed task"
+        assert task.to_markdown() == "[x] Completed task planned:2024-03-01 done:2024-03-05"
 
     def test_priority(self) -> None:
         """Priority appears in parentheses after checkbox/dates."""
@@ -208,9 +208,9 @@ class TestToMarkdown:
         assert task.to_markdown() == "[ ] Task due:2024-12-15"
 
     def test_planned_date(self) -> None:
-        """Planned date formatted as positional date for open tasks."""
+        """Planned date formatted as planned:YYYY-MM-DD."""
         task = Task(state="open", title="Task", planned_date="2024-12-20")
-        assert task.to_markdown() == "[ ] 2024-12-20 Task"
+        assert task.to_markdown() == "[ ] Task planned:2024-12-20"
 
     def test_recurrence(self) -> None:
         """Recurrence formatted as repeat:pattern."""
@@ -253,8 +253,8 @@ class TestToMarkdown:
             explicit_project_path="backend/api",
             explicit_tags=["urgent"],
         )
-        # Order: checkbox priority title estimate assignees project tags due:
-        expected = "[ ] (A) Implement feature ~4h @alice +backend/api #urgent due:2024-12-15"
+        # Order per spec: +projects @assignees #tags ~estimate dates
+        expected = "[ ] (A) Implement feature +backend/api @alice #urgent ~4h due:2024-12-15"
         assert task.to_markdown() == expected
 
 
@@ -268,12 +268,12 @@ class TestToMarkdownLine:
 
     def test_with_indent(self) -> None:
         """Subtask has proper indent (2 spaces per level)."""
-        task = Task(state="open", title="Subtask", indent=1)
+        task = Task(state="open", title="Subtask", indent=2)
         assert task.to_markdown_line() == "  - [ ] Subtask"
 
     def test_nested_indent(self) -> None:
         """Deeply nested task has multiple indents."""
-        task = Task(state="open", title="Deep subtask", indent=3)
+        task = Task(state="open", title="Deep subtask", indent=6)
         assert task.to_markdown_line() == "      - [ ] Deep subtask"
 
 
@@ -287,8 +287,8 @@ class TestToMarkdownBlock:
 
     def test_with_subtasks(self) -> None:
         """Task with subtasks renders as block."""
-        subtask1 = Task(state="open", title="Step 1", indent=1)
-        subtask2 = Task(state="done", title="Step 2", indent=1)
+        subtask1 = Task(state="open", title="Step 1", indent=2)
+        subtask2 = Task(state="done", title="Step 2", indent=2)
         task = Task(state="open", title="Parent", indent=0, subtasks=[subtask1, subtask2])
 
         expected = """- [ ] Parent
@@ -298,8 +298,8 @@ class TestToMarkdownBlock:
 
     def test_nested_subtasks(self) -> None:
         """Nested subtasks render correctly."""
-        grandchild = Task(state="open", title="Grandchild", indent=2)
-        child = Task(state="open", title="Child", indent=1, subtasks=[grandchild])
+        grandchild = Task(state="open", title="Grandchild", indent=4)
+        child = Task(state="open", title="Child", indent=2, subtasks=[grandchild])
         parent = Task(state="open", title="Parent", indent=0, subtasks=[child])
 
         expected = """- [ ] Parent

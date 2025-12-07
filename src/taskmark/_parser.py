@@ -31,6 +31,7 @@ def _get_parser() -> Lark:
         _get_grammar(),
         parser="earley",
         propagate_positions=True,
+        ambiguity="resolve",  # Resolve ambiguity by preferring first derivation
     )
 
 

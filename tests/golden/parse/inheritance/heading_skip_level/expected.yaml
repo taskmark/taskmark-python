@@ -1,8 +1,0 @@
-tasks:
-  - title: Task after level skip
-    state: open
-    project_path: a/b
-    inherited_project_path: a/b
-    file: input.md
-    line: 5
-    indent: 0

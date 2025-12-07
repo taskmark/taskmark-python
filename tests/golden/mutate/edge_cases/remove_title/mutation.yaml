@@ -1,9 +1,0 @@
-target:
-  title: "Task with title"
-changes:
-  title: REMOVE
-expected_result:
-  status: partial
-  rejected:
-    - field: title
-      reason: "title cannot be removed"

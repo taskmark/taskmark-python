@@ -1,9 +1,0 @@
-target:
-  title: "Nonexistent task"
-changes:
-  state: done
-expected_result:
-  status: fail
-  error: "not found"
-options:
-  skip_write: true

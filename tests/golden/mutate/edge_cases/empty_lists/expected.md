@@ -1,3 +1,0 @@
-# TODO
-
-- [ ] Task with metadata

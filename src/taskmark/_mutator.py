@@ -220,7 +220,9 @@ def apply_changes(
         task.assignees = list(changes.assignees)
 
     if changes.custom_fields is not None:
-        task.explicit_custom_fields = dict(changes.custom_fields)
+        # Merge new custom fields with existing explicit ones
+        merged_explicit = {**task.explicit_custom_fields, **changes.custom_fields}
+        task.explicit_custom_fields = merged_explicit
         task.custom_fields = {
             **task.inherited_custom_fields,
             **task.explicit_custom_fields,
@@ -228,6 +230,15 @@ def apply_changes(
 
     if changes.subtasks is not None:
         task.subtasks = list(changes.subtasks)
+
+    # Apply project_path (special handling for explicit vs inherited)
+    if changes.project_path is not None:
+        if isinstance(changes.project_path, _Remove):
+            task.explicit_project_path = None
+            task.project_path = task.inherited_project_path
+        else:
+            task.explicit_project_path = changes.project_path
+            task.project_path = changes.project_path
 
     # State transition via state machine
     if new_state != old_state:

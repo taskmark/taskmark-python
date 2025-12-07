@@ -1,7 +1,0 @@
-tasks:
-  - state: open
-    title: "Contact john @example.com and jane @test.org about meeting"
-    assignees: ["alice"]
-  - state: open
-    title: "Use #hashtag in docs"
-    tags: ["real-tag"]

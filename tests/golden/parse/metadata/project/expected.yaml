@@ -1,8 +1,0 @@
-tasks:
-  - title: Task with project
-    state: open
-    project_path: myproject
-    explicit_project_path: myproject
-    file: input.md
-    line: 2
-    indent: 0

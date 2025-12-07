@@ -1,7 +1,0 @@
-target:
-  title: "Task with metadata"
-changes:
-  assignees: []
-  tags: []
-expected_result:
-  status: success

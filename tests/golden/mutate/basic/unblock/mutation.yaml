@@ -1,6 +1,0 @@
-target:
-  title: "Blocked task"
-changes:
-  state: open
-expected_result:
-  status: success

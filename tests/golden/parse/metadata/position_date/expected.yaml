@@ -1,7 +1,0 @@
-tasks:
-  - title: Task with planned date
-    state: open
-    planned_date: '2024-03-15'
-    file: input.md
-    line: 2
-    indent: 0

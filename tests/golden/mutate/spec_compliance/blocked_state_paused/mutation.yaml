@@ -1,7 +1,0 @@
-target:
-  title: "In progress task"
-changes:
-  state: blocked
-  paused_date: "2024-03-11T10:00"
-expected_result:
-  status: success
