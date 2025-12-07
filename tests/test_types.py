@@ -1,4 +1,8 @@
-"""Tests for Task serialization methods."""
+"""Tests for _types.py - Task dataclass methods.
+
+Tests Task serialization methods: to_dict(), to_markdown(),
+to_markdown_line(), to_markdown_block(), and equality methods.
+"""
 
 from taskmark._types import Task
 

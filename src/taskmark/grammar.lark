@@ -81,10 +81,10 @@ ESCAPED.3: /\S*\\[@#+~:\\]\S*/
 // Colon excluded so KEYVALUE matches key:value patterns
 WORD: /[^\s@#+~:\\]+/
 
-// Words ending with colon (not key:value) - MUST have lower priority than KEYVALUE
-// e.g., "Special chars:" where value has special chars that break KEYVALUE
-// Use negative priority (.-1) to ensure KEYVALUE matches first
-WORD_COLON.-1: /\w+:/
+// Words ending with colon (not key:value) - priority between WORD and KEYVALUE
+// e.g., "Special chars:" where there's no value, or value has special chars
+// Priority .1 ensures it matches before WORD, but after KEYVALUE (.2+)
+WORD_COLON.1: /\w+:/
 
 // INDENT without underscore so it's kept in parse tree for subtask nesting
 INDENT: /[ \t]+/
