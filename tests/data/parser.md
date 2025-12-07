@@ -33,7 +33,7 @@ tasks:
     priority: A
   - state: open
     title: Numeric priority
-    priority: "15"
+    priority: 15
   - state: open
     title: Word priority
     priority: urgent
@@ -45,7 +45,7 @@ title: Sprint planning
 priority: A
 project_path: company/team/v2.1
 assignees: [alice, bob, user-name]
-tags: [urgent, backend, q4]
+tags: [backend, q4, urgent]
 estimate_minutes: 240
 due_date: "2024-03-20"
 planned_date: "2024-03-15"
