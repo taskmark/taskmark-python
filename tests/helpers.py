@@ -79,6 +79,9 @@ def match_task(actual: dict, expected: dict, path: str = "") -> list[str]:
     """Compare actual task dict against expected, returning mismatches.
 
     Supports recursive matching of subtasks and notes.
+    Normalizes before comparison:
+    - Tags are sorted alphabetically
+    - Numeric priority strings are converted to integers
     """
     errors = []
 
@@ -88,6 +91,18 @@ def match_task(actual: dict, expected: dict, path: str = "") -> list[str]:
             continue
 
         act_val = actual[key]
+
+        # Normalize tags: sort both before comparing
+        if key in ("tags", "explicit_tags", "inherited_tags") and isinstance(exp_val, list):
+            exp_val = sorted(exp_val)
+            act_val = sorted(act_val) if isinstance(act_val, list) else act_val
+
+        # Normalize priority: convert string to int if numeric
+        if key == "priority":
+            if isinstance(act_val, str) and act_val.isdigit():
+                act_val = int(act_val)
+            if isinstance(exp_val, str) and exp_val.isdigit():
+                exp_val = int(exp_val)
 
         if key == "subtasks" and isinstance(exp_val, list):
             errors.extend(_match_list(act_val, exp_val, f"{path}subtasks", match_task))

@@ -137,7 +137,7 @@ project_path: project
 state: open
 title: "All escaped @user #tag +proj ~est :val"
 ---
-- [ ] Task @user note:long value stops here #tag more:text until end
+- [ ] Task @user note:long value stops here #tag more:text until end other:more text
 ===
 state: open
 title: Task
@@ -146,6 +146,7 @@ tags: [tag]
 custom_fields:
   note: long value stops here
   more: text until end
+  other: more text
 ---
 - [ ] Parent task +project @alice
   - [x] Child task #done ~30min
