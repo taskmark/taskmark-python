@@ -5,6 +5,7 @@ start: line*
 
 line: heading
     | task
+    | note
     | _SKIP_LINE
 
 // Headings: # Text +project #tag
@@ -14,7 +15,12 @@ heading: HEADING_MARKER content_item* _NL
 // INDENT is kept (not underscore) to track nesting level for subtasks
 task: INDENT? LIST_MARKER checkbox content_item* _NL
 
+// Notes: - Text (no checkbox) - list items that are not tasks
+// NOTE_TEXT captures the entire rest of the line including special chars
+note: INDENT? LIST_MARKER NOTE_TEXT _NL
+
 checkbox: CHECKBOX_OPEN
+        | CHECKBOX_IN_PROGRESS
         | CHECKBOX_DONE
         | CHECKBOX_CANCELLED
         | CHECKBOX_BLOCKED
@@ -27,16 +33,22 @@ content_item: PROJECT
             | KEYVALUE_QUOTED
             | KEYVALUE
             | ESCAPED
+            | WORD_COLON
             | WORD
 
 // Terminals - order matters (most specific first)
 CHECKBOX_OPEN: "[ ]"
+CHECKBOX_IN_PROGRESS: "[.]"
 CHECKBOX_DONE: /\[[xX]\]/
 CHECKBOX_CANCELLED: "[-]"
 CHECKBOX_BLOCKED: "[!]"
 
 HEADING_MARKER: /#{1,6} /
 LIST_MARKER: /[-*] /
+// NOTE_TEXT matches everything after list marker that doesn't start with valid checkbox
+// Negative lookahead (?!\[[ xX.\-!]\]) excludes checkbox patterns
+// Matches rest of line (non-newline chars)
+NOTE_TEXT: /(?!\[[ xX.\-!]\])[^\n]+/
 
 // Projects can include / for hierarchy and . for versions: +parent/child, +project/v2.1
 PROJECT: /\+[\w\/.-]+/
@@ -44,20 +56,26 @@ TAG: /#[\w-]+/
 ASSIGNEE: /@[\w-]+/
 // Priority: (A), (1), (15), (urgent) - alphanumeric only, no spaces
 PRIORITY: /\([\w]+\)/
-DURATION: /~\d+[hmd]/
+// Duration: ~2h, ~30m, ~90min, ~2d (min is alias for m)
+DURATION: /~\d+(?:min|[hmd])/
 // Quoted key:value - e.g., desc:"value with spaces" (higher priority)
 // Supports escaped quotes: desc:"He said \"hello\""
 KEYVALUE_QUOTED.2: /\w+:"(?:[^"\\]|\\.)*"/
 KEYVALUE: /\w+:\S+/
-// Escaped markers become literal text: \@foo, \#bar, \+baz, \:, \\
+// Escaped markers become literal text: \@foo, \#bar, \+baz, \~, \:, \\
 // Can be preceded by non-whitespace (e.g., john\@example.com)
 // Higher priority (3) to match before WORD splits it
-// Supports: \@ \# \+ \: \\ (and \" \' inside quoted values handled separately)
-ESCAPED.3: /\S*\\[@#+:\\]\S*/
+// Supports: \@ \# \+ \~ \: \\ (and \" \' inside quoted values handled separately)
+ESCAPED.3: /\S*\\[@#+~:\\]\S*/
 
 // WORD excludes metadata markers but allows brackets/parens for markdown
 // Colon excluded so KEYVALUE matches key:value patterns
 WORD: /[^\s@#+~:\\]+/
+
+// Words ending with colon (not key:value) - MUST have lower priority than KEYVALUE
+// e.g., "Special chars:" where value has special chars that break KEYVALUE
+// Use negative priority (.-1) to ensure KEYVALUE matches first
+WORD_COLON.-1: /\w+:/
 
 // INDENT without underscore so it's kept in parse tree for subtask nesting
 INDENT: /[ \t]+/

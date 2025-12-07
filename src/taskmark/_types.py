@@ -14,6 +14,7 @@ class TaskState(StrEnum):
     """Task completion states."""
 
     OPEN = "open"
+    IN_PROGRESS = "in_progress"
     DONE = "done"
     CANCELLED = "cancelled"
     BLOCKED = "blocked"
@@ -21,6 +22,16 @@ class TaskState(StrEnum):
 
 class ParseError(Exception):
     """Raised when parsing fails or warnings exist in strict mode."""
+
+
+@dataclass
+class Note:
+    """A note attached to a task (non-checkbox list item)."""
+
+    text: str
+    file: Path | None = None
+    line: int | None = None
+    has_repeat_tag: bool = False
 
 
 @dataclass
@@ -56,6 +67,9 @@ class Task:
 
     # Nested subtasks
     subtasks: list[Task] = field(default_factory=list)
+
+    # Notes (non-checkbox list items under this task)
+    notes: list[Note] = field(default_factory=list)
 
     # Location info (attribute access only)
     file: Path | None = None
@@ -93,6 +107,7 @@ class Task:
         "tags",
         "custom_fields",
         "subtasks",
+        "notes",
     )
 
     _LOCATION_FIELDS: ClassVar[tuple[str, ...]] = ("file", "line", "indent")
@@ -268,43 +283,45 @@ class Task:
         # Title comes after checkbox/priority
         parts.append(self.title)
 
-        if self.estimate_minutes:
-            parts.append(self._format_duration(self.estimate_minutes))
+        # Order: project, assignees, tags, estimate (per spec)
+        proj_path = self.explicit_project_path if use_explicit_only else self.project_path
+        if proj_path:
+            parts.append(f"+{proj_path}")
 
         assignees = self.explicit_assignees if use_explicit_only else self.assignees
         for assignee in assignees:
             parts.append(f"@{assignee}")
 
-        proj_path = self.explicit_project_path if use_explicit_only else self.project_path
-        if proj_path:
-            parts.append(f"+{proj_path}")
-
         tags = self.explicit_tags if use_explicit_only else self.tags
         for tag in tags:
             parts.append(f"#{tag}")
 
-        # All dates use key:value syntax with quoting for spaces
-        if self.planned_date:
-            formatted = format_date(self.planned_date, frontmatter)
-            parts.append(self._format_keyvalue("planned", formatted))
-        if self.done_date:
-            formatted = format_date(self.done_date, frontmatter)
-            parts.append(self._format_keyvalue("done", formatted))
-        if self.due_date:
-            formatted = format_date(self.due_date, frontmatter)
-            parts.append(self._format_keyvalue("due", formatted))
+        if self.estimate_minutes:
+            parts.append(self._format_duration(self.estimate_minutes))
+
+        # Recurrence comes before dates per spec
+        if self.recurrence:
+            parts.append(self._format_keyvalue("repeat", self.recurrence))
+
+        # Dates in spec order: created, planned, started, paused, due, done
         if self.created_date:
             formatted = format_date(self.created_date, frontmatter)
             parts.append(self._format_keyvalue("created", formatted))
+        if self.planned_date:
+            formatted = format_date(self.planned_date, frontmatter)
+            parts.append(self._format_keyvalue("planned", formatted))
         if self.started_date:
             formatted = format_date(self.started_date, frontmatter)
             parts.append(self._format_keyvalue("started", formatted))
         if self.paused_date:
             formatted = format_date(self.paused_date, frontmatter)
             parts.append(self._format_keyvalue("paused", formatted))
-
-        if self.recurrence:
-            parts.append(self._format_keyvalue("repeat", self.recurrence))
+        if self.due_date:
+            formatted = format_date(self.due_date, frontmatter)
+            parts.append(self._format_keyvalue("due", formatted))
+        if self.done_date:
+            formatted = format_date(self.done_date, frontmatter)
+            parts.append(self._format_keyvalue("done", formatted))
 
         custom = self.explicit_custom_fields if use_explicit_only else self.custom_fields
         for key, value in custom.items():
@@ -326,8 +343,11 @@ class Task:
         use_explicit_only: bool = True,
         frontmatter: Frontmatter | None = None,
     ) -> str:
-        """Serialize task to full markdown line with indent and bullet."""
-        indent = "  " * self.indent
+        """Serialize task to full markdown line with indent and bullet.
+
+        Note: self.indent is the character count of whitespace, not the number of levels.
+        """
+        indent = " " * self.indent
         return f"{indent}- {self.to_markdown(use_explicit_only, frontmatter)}"
 
     def to_markdown_block(
@@ -335,10 +355,20 @@ class Task:
         use_explicit_only: bool = True,
         frontmatter: Frontmatter | None = None,
     ) -> str:
-        """Serialize task and all subtasks to markdown lines."""
+        """Serialize task with all subtasks and notes to markdown lines."""
         lines = [self.to_markdown_line(use_explicit_only, frontmatter)]
+
+        # Subtasks
         for subtask in self.subtasks:
             lines.append(subtask.to_markdown_block(use_explicit_only, frontmatter))
+
+        # Notes (indent is self.indent + 2 since each level is 2 spaces)
+        for note in self.notes:
+            note_indent = " " * (self.indent + 2)
+            # Add #repeat tag back if has_repeat_tag
+            text = f"{note.text} #repeat" if note.has_repeat_tag else note.text
+            lines.append(f"{note_indent}- {text}")
+
         return "\n".join(lines)
 
     @staticmethod
@@ -380,7 +410,6 @@ class Frontmatter:
 
     timezone: str | None = None
     locale: str | None = None
-    date_format: str | None = None
     datetime_format: str | None = None
 
 
@@ -480,12 +509,23 @@ class ParsedHeading:
     custom_fields: dict[str, str] = field(default_factory=dict)
 
 
+@dataclass
+class ParsedNote:
+    """A parsed note (non-checkbox list item)."""
+
+    text: str
+    line: int
+    indent: int = 0
+    has_repeat_tag: bool = False
+
+
 # ─────────────────────────────────────────────────────────────
 # Constants
 # ─────────────────────────────────────────────────────────────
 
 CHECKBOX_TO_STATE: dict[str, TaskState] = {
     "[ ]": TaskState.OPEN,
+    "[.]": TaskState.IN_PROGRESS,
     "[x]": TaskState.DONE,
     "[X]": TaskState.DONE,
     "[-]": TaskState.CANCELLED,
@@ -494,6 +534,7 @@ CHECKBOX_TO_STATE: dict[str, TaskState] = {
 
 STATE_TO_CHECKBOX: dict[str, str] = {
     "open": "[ ]",
+    "in_progress": "[.]",
     "done": "[x]",
     "cancelled": "[-]",
     "blocked": "[!]",

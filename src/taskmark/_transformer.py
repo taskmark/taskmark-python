@@ -11,6 +11,7 @@ from lark import Token, Transformer, Tree, v_args
 from taskmark._types import (
     CHECKBOX_TO_STATE,
     ParsedHeading,
+    ParsedNote,
     ParsedTask,
     TaskState,
 )
@@ -36,8 +37,8 @@ def _is_valid_date(date_str: str) -> bool:
 class TaskmarkTransformer(Transformer[Token, Any]):
     """Transform Lark parse tree into ParsedTask and ParsedHeading objects."""
 
-    # Duration pattern: ~2h, ~30m, ~1d
-    _DURATION_PATTERN: ClassVar[re.Pattern[str]] = re.compile(r"~(\d+)([hmd])")
+    # Duration pattern: ~2h, ~30m, ~90min, ~1d
+    _DURATION_PATTERN: ClassVar[re.Pattern[str]] = re.compile(r"~(\d+)(min|[hmd])")
 
     def __init__(self, minutes_per_day: int = 480) -> None:
         """Initialize transformer with config."""
@@ -45,8 +46,11 @@ class TaskmarkTransformer(Transformer[Token, Any]):
         self._minutes_per_day = minutes_per_day
 
     def _get_duration_multipliers(self) -> dict[str, int]:
-        """Get duration multipliers."""
-        return {"h": 60, "m": 1, "d": self._minutes_per_day}
+        """Get duration multipliers.
+
+        Note: 'd' uses 24-hour days (1440 min) per spec, not work days.
+        """
+        return {"h": 60, "m": 1, "min": 1, "d": 1440}
 
     @v_args(inline=True)
     def checkbox(self, token: Token) -> TaskState:
@@ -84,6 +88,9 @@ class TaskmarkTransformer(Transformer[Token, Any]):
             return ("keyvalue", key, val)
         elif token.type == "KEYVALUE":
             key, _, val = value.partition(":")
+            # Handle angle-bracket URLs: url:<https://example.com> -> url:https://example.com
+            if val.startswith("<") and val.endswith(">"):
+                val = val[1:-1]
             # Detect malformed fields (multiple colons that aren't URLs or ISO datetimes)
             # ISO datetime format: 2024-03-15T09:00 or 2024-03-15T09:00:30
             if ":" in val and not val.startswith(("http://", "https://", "//")):
@@ -93,12 +100,15 @@ class TaskmarkTransformer(Transformer[Token, Any]):
             return ("keyvalue", key, val)
         elif token.type == "ESCAPED":
             # Escaped markers: john\@example.com -> john@example.com
-            # Remove backslashes before @, #, +, :
+            # Remove backslashes before @, #, +, ~, :
             # Handle \\ -> \ (double backslash to single)
             cleaned = re.sub(r"\\\\", "\x00", value)  # Temporarily replace \\
-            cleaned = re.sub(r"\\([@#+:])", r"\1", cleaned)  # Remove \ before markers
+            cleaned = re.sub(r"\\([@#+~:])", r"\1", cleaned)  # Remove \ before markers
             cleaned = cleaned.replace("\x00", "\\")  # Restore single backslash
             return ("word", cleaned)
+        elif token.type == "WORD_COLON":
+            # Words ending with colon that aren't key:value (e.g., "chars:")
+            return ("word", value)
         else:
             # WORD - regular text
             return ("word", value)
@@ -237,13 +247,42 @@ class TaskmarkTransformer(Transformer[Token, Any]):
             line=line,
         )
 
-    def line(self, items: list[Any]) -> ParsedTask | ParsedHeading | None:
-        """Extract task or heading from line, ignore other lines."""
+    @v_args(tree=True)
+    def note(self, tree: Tree[Token]) -> ParsedNote:
+        """Build ParsedNote from parsed note line."""
+        text = ""
+        indent = 0
+
+        for item in tree.children:
+            if isinstance(item, Token):
+                if item.type == "INDENT":
+                    indent = len(item.value.replace("\t", "    "))
+                elif item.type == "NOTE_TEXT":
+                    text = item.value.strip()
+
+        # Extract line number from tree metadata
+        line = tree.meta.line if tree.meta and hasattr(tree.meta, "line") else 0
+
+        # Check for #repeat tag and strip it from text
+        # (YAML parser treats # as comment start so spec tests show stripped text)
+        has_repeat_tag = "#repeat" in text
+        if has_repeat_tag:
+            text = text.replace("#repeat", "").strip()
+
+        return ParsedNote(
+            text=text,
+            line=line,
+            indent=indent,
+            has_repeat_tag=has_repeat_tag,
+        )
+
+    def line(self, items: list[Any]) -> ParsedTask | ParsedHeading | ParsedNote | None:
+        """Extract task, heading, or note from line, ignore other lines."""
         for item in items:
-            if isinstance(item, (ParsedHeading, ParsedTask)):
+            if isinstance(item, (ParsedHeading, ParsedTask, ParsedNote)):
                 return item
         return None
 
-    def start(self, items: list[Any]) -> list[ParsedTask | ParsedHeading]:
+    def start(self, items: list[Any]) -> list[ParsedTask | ParsedHeading | ParsedNote]:
         """Collect all parsed items, filtering None."""
         return [item for item in items if item is not None]

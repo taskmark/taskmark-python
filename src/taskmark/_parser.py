@@ -95,11 +95,25 @@ def _extract_frontmatter(
             )
             return remaining_content, None, warnings, frontmatter_line_count
 
+        # Support both taskmark: namespace and flat format
+        # taskmark: namespace takes precedence if present
+        if "taskmark" in data and isinstance(data["taskmark"], dict):
+            tm = data["taskmark"]
+            timezone = tm.get("timezone")
+            locale = tm.get("locale")
+            # Accept both date_format and datetime_format as aliases
+            datetime_format = tm.get("datetime_format") or tm.get("date_format")
+        else:
+            # Flat format (backwards compatibility)
+            timezone = data.get("timezone")
+            locale = data.get("locale")
+            # Accept both date_format and datetime_format as aliases
+            datetime_format = data.get("datetime_format") or data.get("date_format")
+
         frontmatter = Frontmatter(
-            timezone=data.get("timezone"),
-            locale=data.get("locale"),
-            date_format=data.get("date_format"),
-            datetime_format=data.get("datetime_format"),
+            timezone=timezone,
+            locale=locale,
+            datetime_format=datetime_format,
         )
         return remaining_content, frontmatter, warnings, frontmatter_line_count
 

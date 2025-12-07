@@ -1,210 +1,359 @@
-# Date Format Refactoring Plan
+# Spec v2.0.1 Alignment Plan
 
-## Problem
+## Summary
 
-1. **Positional dates break with localized formats** - Dates like "15 November 2024" contain spaces and can't be parsed reliably at the start of task titles
-2. **No distinction between date-only and datetime formats** - Current `date_format` is used for both, but they need different formatting
-3. **Round-trip parsing fails** - Localized dates output by mutation can't be parsed back
-
-## Solution Overview
-
-1. Split `date_format` into `date_format` and `datetime_format`
-2. Remove positional dates (planned/done at start of title) - use `planned:` and `done:` key:value instead
-3. Require quotes for date values containing spaces
+Align the Python implementation with the TaskMark spec v2.0.1.
 
 ---
 
-## Part 1: Split date_format and datetime_format
+## Findings
 
-### Frontmatter Fields
+### Frontmatter Format
 
-| Field | Purpose | Example |
-|-------|---------|---------|
-| `date_format` | Date-only fields | `%d %B %Y` → "15 November 2024" |
-| `datetime_format` | DateTime fields with time | `%d %B %Y %H:%M` → "15 November 2024 14:30" |
+The spec has **inconsistencies**:
 
-### Fallback Behavior
+| Source | Field Name | Namespace |
+|--------|------------|-----------|
+| Spec docs (frontmatter.md, specification.md) | `datetime_format` | Flat (no namespace) |
+| Spec tests (T06, T08, T11) | `date_format` | `taskmark:` namespace |
+| Spec test T14 | `datetime_format` | Flat (no namespace) |
 
-| Scenario | Date Output | DateTime Output |
-|----------|-------------|-----------------|
-| Neither set | ISO `YYYY-MM-DD` | ISO `YYYY-MM-DDTHH:MM` |
-| Only `date_format` | Use `date_format` | Use `date_format` + `THH:MM` |
-| Only `datetime_format` | Strip time from `datetime_format` | Use `datetime_format` |
-| Both set | Use `date_format` | Use `datetime_format` |
+**Example from T11_locales/input_en_us.md:**
+```yaml
+---
+taskmark:
+  locale: en_US
+  timezone: America/New_York
+  date_format: "%B %d, %Y[ %H:%M]"
+---
+```
 
-### Implementation
+**Example from T14_custom_date_format/input.md:**
+```yaml
+---
+locale: en_GB
+datetime_format: "%d/%m/%Y[ %H:%M]"
+timezone: Europe/London
+---
+```
 
-**File: `_types.py`**
+**Spec documentation says:**
+- Field name: `datetime_format` (not `date_format`)
+- No `taskmark:` namespace mentioned in spec docs
+
+### Bracket Syntax for Optional Time
+
+The spec uses `[ %H:%M]` bracket syntax for optional time portions:
+- `%d/%m/%Y[ %H:%M]` outputs `15/03/2024` for date-only or `15/03/2024 09:00` with time
+
+---
+
+## Questions for Spec
+
+1. Should field be `datetime_format` or `date_format`?
+2. Should there be a `taskmark:` namespace or flat format?
+3. If both, which takes precedence?
+
+---
+
+## Proposed Changes
+
+### Option A: Match Spec Tests (Current Behavior)
+
+Support both `date_format` and `datetime_format` as aliases.
+Support both flat format and `taskmark:` namespace.
+
 ```python
-@dataclass
-class Frontmatter:
-    timezone: str | None = None
-    locale: str | None = None
-    date_format: str | None = None
-    datetime_format: str | None = None  # NEW
+# In _extract_frontmatter():
+if "taskmark" in data and isinstance(data["taskmark"], dict):
+    tm = data["taskmark"]
+    datetime_format = tm.get("datetime_format") or tm.get("date_format")
+    # ...
+else:
+    datetime_format = data.get("datetime_format") or data.get("date_format")
+    # ...
 ```
 
-**File: `_parser.py`**
+### Option B: Match Spec Docs (Strict)
+
+Only support `datetime_format` and flat format per the spec documentation.
+
+---
+
+## Implementation Tasks
+
+### 1. Frontmatter Parsing (`_parser.py`)
+
+- [ ] Support `taskmark:` namespace (spec tests use this)
+- [ ] Support both `date_format` and `datetime_format` field names
+- [ ] Merge into single `datetime_format` field internally
+
+### 2. Date Formatting (`_dates.py`)
+
+- [ ] Rename internal field from `date_format` to `datetime_format`
+- [ ] Implement bracket syntax `[ %H:%M]` for optional time portions
+- [ ] Update `format_date()` to use `datetime_format`
+
+### 3. Types (`_types.py`)
+
+- [ ] Remove `date_format` field from `Frontmatter` dataclass
+- [ ] Keep only `datetime_format`
+
+### 4. Golden Tests
+
+**Option A: Symlink spec tests**
+```bash
+ln -s ../spec/tests tests/spec_golden
+```
+- Pros: Always in sync with spec
+- Cons: Different test structure, need adapter
+
+**Option B: Copy and adapt spec tests**
+- Pros: Full control
+- Cons: May drift from spec
+
+**Option C: Run both our tests and spec tests**
+- Pros: Comprehensive coverage
+- Cons: More maintenance
+
+### 5. Test Runner Updates
+
+**Structure comparison:**
+
+| Aspect | Ours | Spec |
+|--------|------|------|
+| Input file | `input.md` | `input.md` |
+| Linked files | `linked_*.md` | `input_*.md` → stripped to `*.md` |
+| Parse expected | `expected.yaml` | `parsed.yaml` |
+| Mutate expected | `expected.md` | `mutated.md` |
+| Linked expected | `expected_*.md` | `mutated_*.md` |
+| File links | `[text](linked_foo.md)` | `[[foo.md]]` (wiki-style) |
+
+**Key Differences:**
+
+1. **File link syntax**: Spec uses wiki-style `[[file.md]]`, we use markdown `[text](file.md)`
+2. **Linked file naming**: Spec uses `input_*.md` prefix, we use `linked_*.md` prefix
+3. **Parse result file**: Spec uses `parsed.yaml`, we use `expected.yaml`
+
+**Example spec multi-file (T08):**
+```
+T08_multi_file/
+  input.md              # Has [[backend.md]] and [[frontend.md]]
+  input_backend.md      # Copied to backend.md in temp dir
+  input_frontend.md     # Copied to frontend.md in temp dir
+  parsed.yaml           # Expected parse output
+  mutation.yaml         # Mutations to apply
+  mutated.md            # Expected output
+  mutated_backend.md    # Expected linked file output
+  mutated_frontend.md   # Expected linked file output
+```
+
+**Changes needed to test runner:**
+
+1. Add support for spec test directories (T01_*, T02_*, etc.)
+2. Support both `parsed.yaml` and `expected.yaml`
+3. Support both `mutated.md` and `expected.md`
+4. Support both `input_*` and `linked_*` prefixes
+5. Support both `mutated_*` and `expected_*` prefixes
+
+### 6. Wiki-Style File Links (`_loader.py`)
+
+**Current:** `[text](file.md)` - Markdown-style
+**Spec:** `[[file.md]]` - Wiki-style
+
+Need to support BOTH for spec compatibility.
+
 ```python
-frontmatter = Frontmatter(
-    timezone=data.get("timezone"),
-    locale=data.get("locale"),
-    date_format=data.get("date_format"),
-    datetime_format=data.get("datetime_format"),  # NEW
-)
-```
+# Current pattern (Markdown)
+_LINK_PATTERN = re.compile(r"^\s*\[([^\]]+)\]\(([^)]+\.md)\)\s*$")
 
-**File: `_dates.py`**
-- Update `format_date()` to check if value has time component
-- Use `datetime_format` when time present, `date_format` otherwise
+# Add wiki pattern
+_WIKI_LINK_PATTERN = re.compile(r"^\s*\[\[([^]]+\.md)\]\]\s*$")
+```
 
 ---
 
-## Part 2: Remove Positional Dates
+### 7. Missing `in_progress` State (`_types.py`)
 
-### Current Syntax (REMOVE)
+**CRITICAL**: We're missing the `[.]` in_progress state!
 
-```markdown
-- [x] 2024-03-15 2024-03-20 Task title
-- [x] 15 November 2024 20 November 2024 Task title  # BROKEN - spaces
-```
+Spec has 5 states: `open`, `in_progress`, `done`, `cancelled`, `blocked`
+We have 4 states: `open`, `done`, `cancelled`, `blocked`
 
-### New Syntax (key:value only)
+**Changes needed:**
 
-```markdown
-- [x] Task title planned:2024-03-15 done:2024-03-20
-- [x] Task title planned:"15 November 2024" done:"20 November 2024"
-```
-
-### Implementation
-
-**File: `grammar.lark`**
-```diff
-- DATE_POSITION: /\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2})?(?:[+-]\d{2}:\d{2})?)?/
-```
-Remove the `DATE_POSITION` token entirely.
-
-**File: `_transformer.py`**
-```diff
-- elif kind == "date_position":
--     if planned_date is None:
--         planned_date = item[1]
--     elif done_date is None:
--         done_date = item[1]
-```
-Remove positional date handling - `planned` and `done` come via `KEYVALUE`/`KEYVALUE_QUOTED`.
-
-**File: `_types.py` - `to_markdown_line()`**
-- Always serialize `planned_date` as `planned:value` or `planned:"value"`
-- Always serialize `done_date` as `done:value` or `done:"value"`
-- Quote if value contains spaces
-
----
-
-## Part 3: Quote Dates with Spaces
-
-### Quoting Rules
-
-| Format | Contains Space | Output |
-|--------|---------------|--------|
-| `2024-03-15` | No | `planned:2024-03-15` |
-| `15/03/2024` | No | `planned:15/03/2024` |
-| `15 November 2024` | Yes | `planned:"15 November 2024"` |
-| `15 de novembro de 2024` | Yes | `planned:"15 de novembro de 2024"` |
-
-### Implementation
-
-**File: `_types.py` - `to_markdown_line()`**
 ```python
-def _format_keyvalue(key: str, value: str) -> str:
-    """Format a key:value pair, quoting if value has spaces."""
-    if " " in value:
-        # Escape any quotes in value
-        escaped = value.replace('"', '\\"')
-        return f'{key}:"{escaped}"'
-    return f"{key}:{value}"
+# _types.py
+class TaskState(StrEnum):
+    OPEN = "open"
+    IN_PROGRESS = "in_progress"  # ADD THIS
+    DONE = "done"
+    CANCELLED = "cancelled"
+    BLOCKED = "blocked"
+
+CHECKBOX_TO_STATE: dict[str, TaskState] = {
+    "[ ]": TaskState.OPEN,
+    "[.]": TaskState.IN_PROGRESS,  # ADD THIS
+    "[x]": TaskState.DONE,
+    "[X]": TaskState.DONE,
+    "[-]": TaskState.CANCELLED,
+    "[!]": TaskState.BLOCKED,
+}
+
+STATE_TO_CHECKBOX: dict[str, str] = {
+    "open": "[ ]",
+    "in_progress": "[.]",  # ADD THIS
+    "done": "[x]",
+    "cancelled": "[-]",
+    "blocked": "[!]",
+}
+```
+
+Also need to update:
+- `grammar.lark` to recognize `[.]`
+- `_mutator.py` state machine transitions for `in_progress`
+
+**State machine additions:**
+```python
+def _enter_in_progress(task: Task, today: str) -> None:
+    """Action when entering 'in_progress' state. Sets started_date."""
+    if task.started_date is None:
+        task.started_date = today
+
+def _exit_in_progress(task: Task, today: str) -> None:
+    """Action when leaving 'in_progress' state. Clears started_date."""
+    task.started_date = None
+
+# Add to DEFAULT_STATE_MACHINE:
+StateTransition("*", "in_progress", on_enter=_enter_in_progress),
+StateTransition("in_progress", "open", on_exit=_exit_in_progress),
 ```
 
 ---
 
-## Implementation Steps
+## Priority Order
 
-### Step 1: Add datetime_format to Frontmatter
-- [ ] Update `Frontmatter` dataclass
-- [ ] Update `_extract_frontmatter()` to parse it
-- [ ] Update `format_date()` to use it when time present
-
-### Step 2: Update to_markdown serialization
-- [ ] Add `_format_keyvalue()` helper for quoting
-- [ ] Change `planned_date` output from positional to `planned:value`
-- [ ] Change `done_date` output from positional to `done:value`
-
-### Step 3: Remove positional date parsing
-- [ ] Remove `DATE_POSITION` from grammar
-- [ ] Remove `date_position` handling from transformer
-- [ ] Update `content_item` rule in grammar
-
-### Step 4: Update all golden tests
-- [ ] Update mutation tests to use key:value syntax
-- [ ] Update parse tests for new syntax
-- [ ] Add tests for quoted localized dates
-- [ ] Add round-trip tests
-
-### Step 5: Test locale round-trips
-- [ ] English: parse → mutate → write → parse
-- [ ] Spanish: parse → mutate → write → parse
-- [ ] German: parse → mutate → write → parse
-- [ ] Chinese: parse → mutate → write → parse
-- [ ] Russian: parse → mutate → write → parse
-- [ ] Portuguese: parse → mutate → write → parse
+1. **Add `in_progress` state** (fundamental spec compliance)
+2. **Test runner updates** (to run spec tests)
+3. **Wiki-style file links** (needed for spec tests)
+4. **Frontmatter namespace** (needed for spec tests)
+5. **Bracket syntax** (needed for spec tests with `[ %H:%M]`)
 
 ---
 
-## Test Cases
+## Bracket Syntax Implementation
 
-### Parse Tests
+For `%d/%m/%Y[ %H:%M]`:
 
-| Test | Input | Expected |
-|------|-------|----------|
-| Unquoted ISO | `planned:2024-03-15` | planned_date = "2024-03-15" |
-| Quoted localized | `planned:"15 November 2024"` | planned_date = "15 November 2024" |
-| Unquoted datetime | `done:2024-03-15T14:30` | done_date = "2024-03-15T14:30" |
-| Quoted datetime | `done:"15 November 2024 14:30"` | done_date = "15 November 2024 14:30" |
+1. If date has time component → include bracketed portion: `15/03/2024 09:00`
+2. If date-only → exclude bracketed portion: `15/03/2024`
 
-### Mutation Tests (per locale)
-
-| Locale | Expected Output |
-|--------|-----------------|
-| en | `planned:"15 November 2024"` |
-| es | `planned:"15 noviembre 2024"` |
-| de | `planned:"15. November 2024"` |
-| zh | `planned:"2024年11月15日"` |
-| ru | `planned:"15 ноября 2024"` |
-| pt_BR | `planned:"15 de novembro de 2024"` |
-
----
-
-## Migration / Breaking Changes
-
-**This is a breaking change for files using positional dates:**
-
-```markdown
-# Before (no longer supported)
-- [x] 2024-03-15 2024-03-20 Task
-
-# After (new format)
-- [x] Task planned:2024-03-15 done:2024-03-20
+```python
+def apply_bracket_syntax(format_str: str, has_time: bool) -> str:
+    """Remove bracketed portions if date-only."""
+    if has_time:
+        # Remove brackets, keep content
+        return re.sub(r'\[([^\]]+)\]', r'\1', format_str)
+    else:
+        # Remove brackets and content
+        return re.sub(r'\[[^\]]+\]', '', format_str)
 ```
 
-**Option for backward compatibility:**
-- Keep parsing positional ISO dates (read-only)
-- Always output key:value format (write)
-- Allows gradual migration
+---
+
+## Decisions Made
+
+1. **Which frontmatter format to support?**
+   - [x] A: Both (flexible) - Support `taskmark:` namespace AND flat format
+
+2. **Field name preference?**
+   - [x] Both as aliases - Accept `date_format` and `datetime_format`
+
+3. **How to handle spec tests?**
+   - [ ] TBD - Need to decide on test integration approach
 
 ---
 
-## Questions
+## Summary of All Changes Needed
 
-1. **Backward compat?** Keep parsing positional ISO dates or break completely?
-2. **Quote style?** Double quotes only, or allow single quotes?
-3. **Escape handling?** How to handle quotes inside quoted values? (Currently: `\"`)
+### Critical (Spec Compliance) ✅ DONE
+- [x] Add `in_progress` state (`[.]`) - _types.py, grammar.lark, _mutator.py
+- [x] Add wiki-style file links `[[file.md]]` - _loader.py
+- [x] Add `taskmark:` namespace support - _parser.py
+- [x] Implement bracket syntax `[ %H:%M]` - _dates.py
+- [x] Rename `date_format` to `datetime_format` internally - _types.py, _dates.py
+- [x] Fix date field ordering (spec order: created, planned, started, paused, due, done)
+
+### Test Runner ✅ DONE
+- [x] Create new test runner for spec test structure (`tests/spec/test_spec_golden.py`)
+- [x] Support `parsed.yaml` format
+- [x] Support `mutated.md` format
+- [x] Support `input_*` → `*.md` file prefix transformation
+- [x] Support `mutated_*` expected file prefix
+- [x] Support both single mutation and batch mutations format
+- [ ] Delete our existing golden tests (pending)
+
+### Still Needed ❌
+- [ ] Add notes support - spec has `notes` array with `text`, `file`, `line`, `has_repeat_tag` (T05)
+- [ ] Add escape sequence support - `\@`, `\+`, `\#`, `\~`, `\:`, `\\` (T09)
+- [ ] Downstream metadata aggregation (subtask metadata bubbles to parent) (T05)
+- [ ] Localized date parsing (parse `March 15, 2024` back to `2024-03-15`) (T11, T14)
+
+---
+
+## Feature Gap Analysis
+
+Based on the spec tests (T01-T15), here's what we have vs need:
+
+### We Have ✅
+- Basic task parsing with 4 states (open, done, cancelled, blocked)
+- Priority parsing `(A)`, `(1)`
+- Project `+Name` and hierarchy `+A/B`
+- Assignees `@name` (multiple)
+- Tags `#name` (multiple)
+- Estimates `~Nh`, `~Nm`, `~Nd`
+- All date fields: created, planned, started, paused, due, done
+- Custom fields `key:value`, `key:"quoted"`
+- Section inheritance for projects, tags, assignees, custom fields
+- Subtasks (nested)
+- Recurrence with `repeat:daily`, `repeat:weekly`, `repeat:monthly`, `repeat:yearly`
+- Explicit vs inherited tracking
+- Multi-file with markdown-style links `[text](file.md)`
+- Frontmatter with timezone and locale
+
+### We Need ❌
+- `[.]` in_progress state (T02)
+- Notes (non-checkbox list items) with `#repeat` tracking (T05)
+- Wiki-style file links `[[file.md]]` (T08)
+- Escape sequences `\@`, `\+`, `\#`, `\~`, `\:`, `\\` (T09)
+- `taskmark:` namespace in frontmatter (T06, T08, T11)
+- Bracket syntax `[ %H:%M]` for optional time in format (T06, T11, T14)
+- Downstream metadata aggregation (subtask metadata bubbles to parent) (T05)
+
+### Not Sure 🤔
+- `#repeat` tag special handling (not propagated to parent)
+- Malformed line detection and preservation (T10)
+- Warning/error codes (W001, E001, etc.)
+- `file_links` array in parse output
+
+---
+
+## Spec Tests Overview (15 tests)
+
+| Test | Features | Status |
+|------|----------|--------|
+| T01_minimal | Basic parsing + mutation | Likely passes |
+| T02_all_states | 5 states + transitions | Need `in_progress` |
+| T03_metadata_full | All metadata types | Likely passes |
+| T04_inheritance | Section hierarchy | Likely passes |
+| T05_subtasks_notes | Subtasks + notes | Need notes support |
+| T06_frontmatter | Multi-file + locales | Need `taskmark:`, bracket syntax |
+| T07_recurrence | Recurring tasks | Should work |
+| T08_multi_file | File links + inheritance | Need wiki-style links |
+| T09_escaping | Escape sequences | Need escape support |
+| T10_edge_cases | Parser resilience | Need malformed handling |
+| T11_locales | 8 language formats | Need bracket syntax |
+| T12_team_standup | Real-world example | Depends on T02 |
+| T13_sprint_planning | Sprint planning | Should work |
+| T14_custom_date_format | UK locale | Need bracket syntax |
+| T15_comprehensive | Full coverage | Depends on all above |

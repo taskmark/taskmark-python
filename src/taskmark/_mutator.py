@@ -7,6 +7,7 @@ import pendulum
 from taskmark._dates import today as get_today
 from taskmark._recurrence import next_occurrence
 from taskmark._types import (
+    Note,
     PendingChange,
     RejectedChange,
     StateMachine,
@@ -58,6 +59,22 @@ def _exit_blocked(task: Task, today: str) -> None:
     task.paused_date = None
 
 
+def _enter_in_progress(task: Task, today: str) -> None:
+    """Action when entering 'in_progress' state. Sets started_date."""
+    if task.started_date is None:
+        task.started_date = today
+
+
+def _exit_in_progress(task: Task, today: str) -> None:
+    """Action when leaving 'in_progress' state. Clears started_date."""
+    task.started_date = None
+
+
+def _enter_cancelled(task: Task, today: str) -> None:
+    """Action when entering 'cancelled' state. Clears recurrence."""
+    task.recurrence = None
+
+
 # ─────────────────────────────────────────────────────────────
 # Default State Machine
 # ─────────────────────────────────────────────────────────────
@@ -72,9 +89,13 @@ DEFAULT_STATE_MACHINE = StateMachine(
         StateTransition("*", "blocked", on_enter=_enter_blocked),
         # blocked → open: clear paused_date
         StateTransition("blocked", "open", on_exit=_exit_blocked),
-        # Any state → cancelled: no special handling
-        StateTransition("*", "cancelled"),
-        # Any state → open: no special handling (unless from done/blocked)
+        # Any state → in_progress: set started_date
+        StateTransition("*", "in_progress", on_enter=_enter_in_progress),
+        # in_progress → open: clear started_date
+        StateTransition("in_progress", "open", on_exit=_exit_in_progress),
+        # Any state → cancelled: clear recurrence
+        StateTransition("*", "cancelled", on_enter=_enter_cancelled),
+        # Any state → open: no special handling (unless from done/blocked/in_progress)
         StateTransition("*", "open"),
     ]
 )
@@ -87,6 +108,9 @@ def find_task(
 ) -> tuple[Task | None, str | None]:
     """Find a task by (title, project_path) key.
 
+    If project_path is None, matches by title only.
+    If project_path is provided, matches tasks with that exact project_path.
+
     Returns:
         (task, None) if exactly one match
         (None, error_message) if not found or ambiguous
@@ -97,9 +121,10 @@ def find_task(
         for task in tasks:
             if task.title == title:
                 if project_path is None:
-                    if task.project_path is None:
-                        matches.append(task)
+                    # No project filter - match by title only
+                    matches.append(task)
                 elif task.project_path == project_path:
+                    # Match by both title and project
                     matches.append(task)
             search(task.subtasks)
 
@@ -175,14 +200,24 @@ def apply_changes(
             new_state = changes.state  # Type narrowed to str here
             task.state = new_state
 
-    # Apply list fields (these set explicit_ values only)
+    # Apply list fields (changes.tags is the full combined list)
+    # We need to extract what should be explicit (new items not in inherited)
     if changes.tags is not None:
-        task.explicit_tags = list(changes.tags)
-        task.tags = list(dict.fromkeys(task.inherited_tags + task.explicit_tags))
+        # The changes.tags is the desired combined list
+        # Extract new explicit tags (not in inherited)
+        inherited_set = set(task.inherited_tags)
+        new_explicit = [t for t in changes.tags if t not in inherited_set]
+        task.explicit_tags = new_explicit
+        # Reconstruct combined tags with proper ordering
+        # (inherited first, then explicit - preserving original order from changes)
+        task.tags = list(changes.tags)
 
     if changes.assignees is not None:
-        task.explicit_assignees = list(changes.assignees)
-        task.assignees = list(dict.fromkeys(task.inherited_assignees + task.explicit_assignees))
+        # Same logic for assignees
+        inherited_set = set(task.inherited_assignees)
+        new_explicit = [a for a in changes.assignees if a not in inherited_set]
+        task.explicit_assignees = new_explicit
+        task.assignees = list(changes.assignees)
 
     if changes.custom_fields is not None:
         task.explicit_custom_fields = dict(changes.custom_fields)
@@ -258,10 +293,51 @@ def _handle_recurrence(task: Task, today: str) -> Task:
         file=task.file,
         line=task.line,  # Placeholder, writer handles insertion
         indent=task.indent,
-        subtasks=[],  # Fresh start
+        # Copy only #repeat subtasks
+        subtasks=_copy_repeat_subtasks(task.subtasks),
+        # Copy only #repeat notes
+        notes=_copy_repeat_notes(task.notes),
     )
 
     return new_task
+
+
+def _copy_repeat_subtasks(subtasks: list[Task]) -> list[Task]:
+    """Copy subtasks that have #repeat tag."""
+    result = []
+    for subtask in subtasks:
+        # Check if subtask has #repeat tag (explicit or inherited)
+        if "repeat" in subtask.tags:
+            # Create fresh copy with same #repeat tag
+            new_subtask = Task(
+                state="open",
+                title=subtask.title,
+                priority=subtask.priority,
+                # Keep #repeat tag as explicit
+                tags=["repeat"],
+                explicit_tags=["repeat"],
+                # Location info
+                file=subtask.file,
+                line=subtask.line,
+                indent=subtask.indent,
+            )
+            result.append(new_subtask)
+    return result
+
+
+def _copy_repeat_notes(notes: list[Note]) -> list[Note]:
+    """Copy notes that have #repeat tag."""
+    result = []
+    for note in notes:
+        if note.has_repeat_tag:
+            # Create fresh copy
+            result.append(Note(
+                text=note.text,
+                has_repeat_tag=True,
+                file=note.file,
+                line=note.line,
+            ))
+    return result
 
 
 def _calculate_due_offset(planned_date: str, due_date: str, next_planned: str) -> str | None:

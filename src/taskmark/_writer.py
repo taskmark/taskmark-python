@@ -116,12 +116,15 @@ def _write_file(
             lines[idx] = new_line
             lines_changed += 1
 
-        # Insert new recurring task if present
+        # Insert new recurring task if present (before the completed task per spec)
         if change.new_recurring_task:
-            new_recurring_line = change.new_recurring_task.to_markdown_line(frontmatter=frontmatter)
-            # Insert after the current line
-            lines.insert(idx + 1, new_recurring_line)
-            lines_changed += 1
+            # Use to_markdown_block to include subtasks and notes
+            new_recurring_block = change.new_recurring_task.to_markdown_block(frontmatter=frontmatter)
+            new_lines = new_recurring_block.split("\n")
+            # Insert before the current line (new task comes first)
+            for i, new_line in enumerate(new_lines):
+                lines.insert(idx + i, new_line)
+            lines_changed += len(new_lines)
 
     if lines_changed == 0:
         return False, 0

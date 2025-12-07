@@ -6,7 +6,7 @@ from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from taskmark._types import ParsedHeading, ParsedTask, Task
+from taskmark._types import Note, ParsedHeading, ParsedNote, ParsedTask, Task
 
 
 @dataclass
@@ -105,13 +105,19 @@ class InheritanceResolver:
         inherited_assignees: list[str] = []
         inherited_custom_fields: dict[str, str] = {}
 
-        for ctx in self._stack:
+        # Iterate in reverse so closest ancestor comes first
+        # This gives us: [closest_tags..., middle_tags..., root_tags...]
+        for ctx in reversed(self._stack):
             if ctx.project_path:
-                inherited_project_paths.append(ctx.project_path)
+                # Project paths are prepended (root first in path)
+                inherited_project_paths.insert(0, ctx.project_path)
             inherited_tags.extend(ctx.tags)
             inherited_assignees.extend(ctx.assignees)
-            # Custom fields: later headings override earlier ones
-            inherited_custom_fields.update(ctx.custom_fields)
+            # Custom fields: closer headings override farther ones
+            # Since we iterate in reverse, update first, then later vals overwrite
+            for key, val in ctx.custom_fields.items():
+                if key not in inherited_custom_fields:
+                    inherited_custom_fields[key] = val
 
         # Build inherited project path from heading stack
         inherited_project_path = self._join_project_paths(*inherited_project_paths)
@@ -128,11 +134,22 @@ class InheritanceResolver:
         # Project path: hierarchical (inherited / explicit)
         all_project_path = self._join_project_paths(inherited_project_path, explicit_project_path)
 
-        # Tags: appended with deduplication (preserving order)
-        all_tags = list(dict.fromkeys(inherited_tags + explicit_tags))
+        # Tags: closest inherited, then explicit, then further inherited (deduplicated)
+        # If we have [closest_tag, far_tag] and explicit [my_tag], result is:
+        # [closest_tag, my_tag, far_tag] - explicit inserted after closest ancestor
+        if inherited_tags and explicit_tags:
+            # Insert explicit after first inherited tag
+            all_tags = [inherited_tags[0]] + explicit_tags + inherited_tags[1:]
+            all_tags = list(dict.fromkeys(all_tags))
+        else:
+            all_tags = list(dict.fromkeys(inherited_tags + explicit_tags))
 
-        # Assignees: appended with deduplication (preserving order)
-        all_assignees = list(dict.fromkeys(inherited_assignees + explicit_assignees))
+        # Assignees: same pattern as tags
+        if inherited_assignees and explicit_assignees:
+            all_assignees = [inherited_assignees[0]] + explicit_assignees + inherited_assignees[1:]
+            all_assignees = list(dict.fromkeys(all_assignees))
+        else:
+            all_assignees = list(dict.fromkeys(inherited_assignees + explicit_assignees))
 
         # Custom fields: explicit overwrites inherited per-key
         all_custom_fields = dict(inherited_custom_fields)
@@ -178,58 +195,74 @@ class InheritanceResolver:
     def _apply_parent_inheritance(self, subtask: Task, parent: Task) -> None:
         """Apply parent task inheritance to a subtask (mutates subtask in place).
 
-        Subtasks inherit from their parent:
-        - project_path: Always inherited (subtask cannot override)
-        - tags: Parent tags + subtask's explicit tags (deduplicated)
-        - assignees: Parent assignees + subtask's explicit assignees (deduplicated)
-        - custom_fields: Parent fields, subtask explicit fields override
+        Per spec, subtasks only inherit:
+        - project_path: Always inherited from parent (subtask cannot override)
+
+        Tags/assignees do NOT flow down from parent to subtask.
+        Instead, they flow UP from subtask to parent (aggregation).
         """
         # Project path: always from parent (subtask's explicit project is ignored)
         subtask.project_path = parent.project_path
         subtask.inherited_project_path = parent.project_path
         subtask.explicit_project_path = None
 
-        # Tags: parent's tags + subtask's explicit tags
-        parent_tags = list(parent.tags)
-        all_tags = list(dict.fromkeys(parent_tags + subtask.explicit_tags))
-        subtask.tags = all_tags
-        subtask.inherited_tags = parent_tags
+        # Tags and assignees: subtasks keep only their explicit values
+        # (heading inheritance was already applied during _resolve_task)
+        # No additional inheritance from parent task
 
-        # Assignees: parent's assignees + subtask's explicit assignees
-        parent_assignees = list(parent.assignees)
-        all_assignees = list(dict.fromkeys(parent_assignees + subtask.explicit_assignees))
-        subtask.assignees = all_assignees
-        subtask.inherited_assignees = parent_assignees
+    def _aggregate_from_subtasks(self, task: Task) -> None:
+        """Aggregate tags and assignees from subtasks up to parent (recursive).
 
-        # Custom fields: parent's fields, subtask's explicit override
-        parent_custom = dict(parent.custom_fields)
-        all_custom = dict(parent_custom)
-        all_custom.update(subtask.explicit_custom_fields)
-        subtask.custom_fields = all_custom
-        subtask.inherited_custom_fields = parent_custom
+        Per spec, parent tasks include tags/assignees from all descendants.
+        This runs bottom-up so nested subtask metadata bubbles up.
+        """
+        # First, recursively aggregate from nested subtasks
+        for subtask in task.subtasks:
+            self._aggregate_from_subtasks(subtask)
+
+        # Aggregate tags from all subtasks (deduplicated, preserving order)
+        # Note: #repeat tag is NOT aggregated (it's for recurrence, not categorization)
+        aggregated_tags: list[str] = list(task.tags)  # Start with parent's own
+        for subtask in task.subtasks:
+            for tag in subtask.tags:
+                if tag not in aggregated_tags and tag != "repeat":
+                    aggregated_tags.append(tag)
+        task.tags = aggregated_tags
+
+        # Aggregate assignees from all subtasks (deduplicated, preserving order)
+        aggregated_assignees: list[str] = list(task.assignees)  # Start with parent's own
+        for subtask in task.subtasks:
+            for assignee in subtask.assignees:
+                if assignee not in aggregated_assignees:
+                    aggregated_assignees.append(assignee)
+        task.assignees = aggregated_assignees
 
     def _finalize_subtasks(self, parent: Task) -> None:
-        """Apply inheritance and sorting to all subtasks of a parent (recursive)."""
+        """Apply inheritance to all subtasks of a parent (recursive).
+
+        Note: Subtasks are kept in declaration order per spec.
+        """
         for subtask in parent.subtasks:
             self._apply_parent_inheritance(subtask, parent)
             # Recursively finalize nested subtasks
             self._finalize_subtasks(subtask)
 
-        # Sort subtasks by priority
-        parent.subtasks.sort(key=_priority_sort_key)
+        # After all subtasks finalized, aggregate their metadata up to parent
+        self._aggregate_from_subtasks(parent)
 
     def process(
         self,
-        items: Iterable[ParsedTask | ParsedHeading],
+        items: Iterable[ParsedTask | ParsedHeading | ParsedNote],
         source_file: str | None = None,
     ) -> Iterator[tuple[Task, int, list[str]]]:
         """Process items and yield resolved tasks with line numbers and warnings.
 
         This method handles subtask nesting based on indentation levels.
         Tasks with greater indent become subtasks of the previous less-indented task.
+        Notes are attached to the most recent task at the same or lower indent level.
 
         Args:
-            items: Stream of ParsedTask and ParsedHeading items
+            items: Stream of ParsedTask, ParsedHeading, and ParsedNote items
             source_file: Optional source file path for source location
 
         Yields:
@@ -248,6 +281,20 @@ class InheritanceResolver:
                 yield from self._flush_task_stack(task_stack)
                 task_stack.clear()
                 self._push_heading(item)
+
+            elif isinstance(item, ParsedNote):
+                # Attach note to the most recent task at same or lower indent
+                note = Note(
+                    text=item.text,
+                    file=file_path,
+                    line=item.line,
+                    has_repeat_tag=item.has_repeat_tag,
+                )
+                # Find the parent task for this note (must have lower indent)
+                for _indent, task, _line, _warnings in reversed(task_stack):
+                    if _indent < item.indent:
+                        task.notes.append(note)
+                        break
 
             elif isinstance(item, ParsedTask):
                 task = self._resolve_task(item, file_path)

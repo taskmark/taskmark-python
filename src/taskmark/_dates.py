@@ -61,29 +61,21 @@ def format_date(
 
     Args:
         date_str: ISO date string to format
-        frontmatter: Frontmatter with date_format, datetime_format, and timezone settings
+        frontmatter: Frontmatter with datetime_format and timezone settings
         original_date_str: Original date string (to preserve explicit timezone)
 
     Returns:
         Formatted date string
 
     Rules:
-        1. If no frontmatter or no format settings, return ISO 8601 format
-        2. If original was date-only (no time), use date_format
-        3. If original had time component, use datetime_format (or date_format + ISO time)
-        4. If original had explicit timezone offset, preserve it (don't convert)
-        5. If original had time but no timezone, apply frontmatter timezone
-        6. If locale is set, use pendulum.format() for localized month/day names
+        1. If no frontmatter or no datetime_format, return ISO 8601 format
+        2. If datetime_format contains bracket syntax [ ], remove bracketed portions for date-only
+        3. If original had explicit timezone offset, preserve it (don't convert)
+        4. If original had time but no timezone, apply frontmatter timezone
+        5. If locale is set, use pendulum.format() for localized month/day names
     """
     # Check if we have any formatting to apply
-    if frontmatter is None:
-        return date_str
-
-    has_date_fmt = frontmatter.date_format is not None
-    has_datetime_fmt = frontmatter.datetime_format is not None
-
-    if not has_date_fmt and not has_datetime_fmt:
-        # No formatting - return as-is (ISO 8601)
+    if frontmatter is None or frontmatter.datetime_format is None:
         return date_str
 
     # Check if original had explicit timezone or time component
@@ -99,17 +91,12 @@ def format_date(
 
         dt = cast(DateTime, parsed)
 
-        # Date-only inputs: use date_format
+        # Apply bracket syntax: [ %H:%M] is optional time portion
+        fmt = _apply_bracket_syntax(frontmatter.datetime_format, has_time)
+
+        # Date-only inputs: use format with brackets stripped
         if not has_time:
-            if has_date_fmt:
-                return _format_with_locale(
-                    dt, frontmatter.date_format, frontmatter.locale  # type: ignore[arg-type]
-                ).strip()
-            # No date_format but has datetime_format - strip time portion
-            if has_datetime_fmt:
-                date_only_format = _strip_time_format(frontmatter.datetime_format)  # type: ignore[arg-type]
-                return _format_with_locale(dt, date_only_format, frontmatter.locale).strip()
-            return date_str
+            return _format_with_locale(dt, fmt, frontmatter.locale).strip()
 
         # Has time - set timezone (not convert) if no explicit offset
         # The date is assumed to already be in the frontmatter timezone
@@ -122,33 +109,28 @@ def format_date(
             except Exception:
                 pass  # Invalid timezone, use as-is
 
-        # Has time - prefer datetime_format if available
-        if has_datetime_fmt:
-            return _format_with_locale(
-                dt, frontmatter.datetime_format, frontmatter.locale  # type: ignore[arg-type]
-            )
-
-        # No datetime_format - use date_format
-        if has_date_fmt:
-            # Check if date_format already includes time formatting
-            if _has_time_format(frontmatter.date_format):  # type: ignore[arg-type]
-                # date_format has time codes, use it directly
-                return _format_with_locale(
-                    dt, frontmatter.date_format, frontmatter.locale  # type: ignore[arg-type]
-                )
-            else:
-                # date_format is date-only, append ISO time
-                date_part = _format_with_locale(
-                    dt, frontmatter.date_format, frontmatter.locale  # type: ignore[arg-type]
-                )
-                time_part = dt.strftime("T%H:%M")
-                return f"{date_part}{time_part}"
-
-        return date_str
+        return _format_with_locale(dt, fmt, frontmatter.locale)
 
     except Exception:
         # Parsing failed - return as-is
         return date_str
+
+
+def _apply_bracket_syntax(fmt: str, has_time: bool) -> str:
+    """Apply bracket syntax for optional time portions.
+
+    Format: %d/%m/%Y[ %H:%M]
+    - If has_time: remove brackets, keep content → %d/%m/%Y %H:%M
+    - If date-only: remove brackets and content → %d/%m/%Y
+    """
+    import re
+
+    if has_time:
+        # Remove brackets, keep content
+        return re.sub(r"\[([^\]]+)\]", r"\1", fmt)
+    else:
+        # Remove brackets and content
+        return re.sub(r"\[[^\]]+\]", "", fmt)
 
 
 def _format_with_locale(dt: DateTime, fmt: str, locale: str | None) -> str:
@@ -233,27 +215,3 @@ def _strftime_to_pendulum(fmt: str) -> str:
     return "".join(result)
 
 
-def _has_time_format(fmt: str) -> bool:
-    """Check if a strftime format string has time-related format codes."""
-    import re
-
-    # Time format codes: %H, %M, %S, %I, %p (12-hour), %f (microseconds)
-    # Timezone codes: %z, %Z
-    time_codes = re.compile(r"%[HMSIfpzZ]")
-    return bool(time_codes.search(fmt))
-
-
-def _strip_time_format(fmt: str) -> str:
-    """Remove time-related format codes from a strftime format string.
-
-    Removes: %H, %M, %S, %f, %z, %Z, %I, %p and any surrounding separators.
-    """
-    import re
-
-    # Remove time format codes and their common separators
-    # This handles patterns like "%Y-%m-%d %H:%M %z" -> "%Y-%m-%d"
-    time_codes = r"[:\s]*%[HMSfzZIp]"
-    result = re.sub(time_codes, "", fmt)
-    # Clean up any trailing/leading whitespace or separators
-    result = result.strip().rstrip("T :").strip()
-    return result if result else "%Y-%m-%d"  # Fallback to ISO date

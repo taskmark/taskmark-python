@@ -26,9 +26,13 @@ from taskmark._types import ParsedTask as _ParsedTask
 if TYPE_CHECKING:
     from lark import Lark
 
-# Pattern for file links: [text](path.md)
+# Pattern for file links: [text](path.md) - Markdown-style
 # Must be at start of line (after optional whitespace)
 _LINK_PATTERN = re.compile(r"^\s*\[([^\]]+)\]\(([^)]+\.md)\)\s*$")
+
+# Pattern for wiki-style file links: [[file.md]]
+# Must be at start of line (after optional whitespace)
+_WIKI_LINK_PATTERN = re.compile(r"^\s*\[\[([^\]]+\.md)\]\]\s*$")
 
 
 def _get_parser() -> Lark:
@@ -41,6 +45,10 @@ def _get_parser() -> Lark:
 def parse_links(content: str) -> list[tuple[int, str, str]]:
     """Extract file links from content.
 
+    Supports both formats:
+    - Markdown-style: [text](path.md)
+    - Wiki-style: [[path.md]]
+
     Args:
         content: Markdown content to scan
 
@@ -49,9 +57,19 @@ def parse_links(content: str) -> list[tuple[int, str, str]]:
     """
     links: list[tuple[int, str, str]] = []
     for line_num, line in enumerate(content.split("\n"), start=1):
+        # Try markdown-style first: [text](path.md)
         match = _LINK_PATTERN.match(line)
         if match:
             links.append((line_num, match.group(1), match.group(2)))
+            continue
+
+        # Try wiki-style: [[path.md]]
+        wiki_match = _WIKI_LINK_PATTERN.match(line)
+        if wiki_match:
+            # For wiki links, the filename is used as both text and path
+            path = wiki_match.group(1)
+            links.append((line_num, path, path))
+
     return links
 
 
