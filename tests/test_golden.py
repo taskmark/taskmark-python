@@ -1,6 +1,6 @@
 """Spec golden file tests for taskmark.
 
-Runs the official TaskMark spec tests from ../spec/tests/.
+Runs the official TaskMark spec tests from tests/data/spec/tests/.
 
 Test Structure (spec format):
     T{NN}_{name}/
@@ -24,8 +24,8 @@ import yaml
 import taskmark
 from helpers import subset_match
 
-# Spec tests location (relative to python/)
-SPEC_TESTS_DIR = Path(__file__).parent.parent.parent / "spec" / "tests"
+# Spec tests location (submodule in tests/data/spec)
+SPEC_TESTS_DIR = Path(__file__).parent / "data" / "spec" / "tests"
 
 
 def discover_spec_tests() -> list[tuple[str, Path]]:
