@@ -22,7 +22,7 @@ def load_cases(filename: str) -> list[tuple[str, str, dict]]:
 
     Returns:
         List of (test_id, input_md, expected_dict) tuples.
-        Test IDs are L{line_number} where the block starts.
+        Test IDs are filename:line_number where the block starts.
     """
     filepath = DATA_DIR / filename
     content = filepath.read_text()
@@ -35,7 +35,7 @@ def load_cases(filename: str) -> list[tuple[str, str, dict]]:
     for i, line in enumerate(lines, start=1):
         if line == "---":
             if current_block:
-                case = _parse_block(current_block, block_start_line, filepath)
+                case = _parse_block(current_block, block_start_line, filename)
                 if case:
                     cases.append(case)
             current_block = []
@@ -45,7 +45,7 @@ def load_cases(filename: str) -> list[tuple[str, str, dict]]:
 
     # Handle last block if no trailing ---
     if current_block:
-        case = _parse_block(current_block, block_start_line, filepath)
+        case = _parse_block(current_block, block_start_line, filename)
         if case:
             cases.append(case)
 
@@ -53,7 +53,7 @@ def load_cases(filename: str) -> list[tuple[str, str, dict]]:
 
 
 def _parse_block(
-    lines: list[str], start_line: int, filepath: Path
+    lines: list[str], start_line: int, filename: str
 ) -> tuple[str, str, dict] | None:
     """Parse a single test block into (id, input, expected)."""
     block_text = "\n".join(lines).strip()
@@ -69,9 +69,9 @@ def _parse_block(
         # Normalize: wrap single task in tasks list
         if "tasks" not in expected:
             expected = {"tasks": [expected]}
-        return (f"L{start_line}", input_md, expected)
+        return (f"{filename}:{start_line}", input_md, expected)
     except yaml.YAMLError as e:
-        pytest.fail(f"Invalid YAML in {filepath.name} at line {start_line}: {e}")
+        pytest.fail(f"Invalid YAML in {filename} at line {start_line}: {e}")
         return None
 
 
