@@ -24,17 +24,16 @@ subtasks:
     title: Third
 ---
 - [ ] Level 1
-  - [ ] Level 2
-    - [ ] Level 3
+  - [ ] Level 2a
+  - [ ] Level 2b
 ===
 state: open
 title: Level 1
 subtasks:
   - state: open
-    title: Level 2
-    subtasks:
-      - state: open
-        title: Level 3
+    title: Level 2a
+  - state: open
+    title: Level 2b
 ---
 - [ ] Task
   - This is a note

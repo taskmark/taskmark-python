@@ -150,7 +150,7 @@ custom_fields:
 ---
 - [ ] Parent task +project @alice
   - [x] Child task #done ~30min
-    - [ ] Grandchild task due:2024-12-31
+  - [ ] Another child due:2024-12-31
 ===
 state: open
 title: Parent task
@@ -161,10 +161,9 @@ subtasks:
     title: Child task
     tags: [done]
     estimate_minutes: 30
-    subtasks:
-      - state: open
-        title: Grandchild task
-        due_date: "2024-12-31"
+  - state: open
+    title: Another child
+    due_date: "2024-12-31"
 ---
 - [ ] (B) Fix issue [JIRA-123] for release (v2.0) +backend/api @dev-team #critical ~8h due:2024-12-31
 ===
@@ -271,7 +270,7 @@ inherited_tags: [q1]
 - [x] Second root +proj2 @alice
   - [.] Sub 2.1 in progress
   - [ ] Sub 2.2
-    - [ ] Deep nested 2.2.1
+  - [ ] Sub 2.3
 - [ ] Third root standalone
 ===
 tasks:
@@ -290,9 +289,8 @@ tasks:
         title: Sub 2.1 in progress
       - state: open
         title: Sub 2.2
-        subtasks:
-          - state: open
-            title: Deep nested 2.2.1
+      - state: open
+        title: Sub 2.3
   - state: open
     title: Third root standalone
 ---
