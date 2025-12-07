@@ -304,3 +304,213 @@ tags: [tag]
 estimate_minutes: 60
 due_date: "2024-01-01"
 ---
+- [ ] Unicode café résumé naïve 日本語 emoji 🎯📝✅
+===
+state: open
+title: "Unicode café résumé naïve 日本語 emoji 🎯📝✅"
+---
+- [ ] Double backslash \\@NotUser \\#NotTag \\+NotProj stays escaped
+===
+state: open
+title: "Double backslash \\@NotUser \\#NotTag \\+NotProj stays escaped"
+---
+- [ ] (Z) Low priority all metadata +deep/nested/proj/v3.2.1 @alice @bob @charlie #p1 #p2 #p3 ~12h due:2024-12-31T23:59:59 planned:2024-01-01T00:00:00Z created:2024-01-01 started:2024-06-15 repeat:2weeks ticket:PROJ-999 env:production note:"complex value"
+===
+state: open
+title: Low priority all metadata
+priority: Z
+project_path: deep/nested/proj/v3.2.1
+assignees: [alice, bob, charlie]
+tags: [p1, p2, p3]
+estimate_minutes: 720
+due_date: "2024-12-31T23:59:59"
+planned_date: "2024-01-01T00:00:00Z"
+created_date: "2024-01-01"
+started_date: "2024-06-15"
+recurrence: 2weeks
+custom_fields:
+  ticket: PROJ-999
+  env: production
+  note: complex value
+---
+- [x] Parent with mixed state children +main @lead #release
+  - [.] In progress child ~2h due:2024-03-15
+  - [-] Cancelled subtask
+  - [!] Blocked subtask waiting:external
+  - [ ] Open subtask #todo
+    - [ ] Deeply nested grandchild @dev
+===
+state: done
+title: Parent with mixed state children
+project_path: main
+assignees: [lead, dev]
+tags: [release, todo]
+subtasks:
+  - state: in_progress
+    title: In progress child
+    estimate_minutes: 120
+    due_date: "2024-03-15"
+  - state: cancelled
+    title: Cancelled subtask
+  - state: blocked
+    title: Blocked subtask
+    custom_fields:
+      waiting: external
+  - state: open
+    title: Open subtask
+    tags: [todo]
+    subtasks:
+      - state: open
+        title: Deeply nested grandchild
+        assignees: [dev]
+---
+- [ ] URL fields website:<https://example.com/path?q=1&b=2> repo:<https://github.com/org/repo> api:<http://localhost:8080/api/v1>
+===
+state: open
+title: URL fields
+custom_fields:
+  website: https://example.com/path?q=1&b=2
+  repo: https://github.com/org/repo
+  api: http://localhost:8080/api/v1
+---
+- [ ] Greedy stops at markers field1:value one two @user field2:more stuff #tag field3:final value
+===
+state: open
+title: Greedy stops at markers
+assignees: [user]
+tags: [tag]
+custom_fields:
+  field1: value one two
+  field2: more stuff
+  field3: final value
+---
+# Level 1 +proj1 @manager #q1
+
+## Level 2 +sub @team
+
+### Level 3 +deep #focused
+
+- [ ] Task inherits all heading levels
+===
+state: open
+title: Task inherits all heading levels
+project_path: proj1/sub/deep
+assignees: [team, manager]
+tags: [focused, q1]
+inherited_project_path: proj1/sub/deep
+inherited_assignees: [team, manager]
+inherited_tags: [focused, q1]
+---
+- [ ] Task with #repeat subtask and notes
+  - [ ] Setup step #repeat
+  - [ ] One-time step #onetime
+  - Recurring note #repeat
+  - Regular note
+===
+state: open
+title: Task with #repeat subtask and notes
+subtasks:
+  - state: open
+    title: Setup step
+    tags: [repeat]
+  - state: open
+    title: One-time step
+    tags: [onetime]
+notes:
+  - text: Recurring note
+    has_repeat_tag: true
+  - text: Regular note
+    has_repeat_tag: false
+---
+- [ ] Multiple projects merge +base +base/child +base/child/leaf @a @b #x #y
+===
+state: open
+title: Multiple projects merge
+project_path: base/child/leaf
+assignees: [a, b]
+tags: [x, y]
+---
+- [ ] Negative timezone due:2024-03-20T09:00-05:00 planned:2024-03-20T14:00-08:00
+- [ ] Positive timezone due:2024-03-20T09:00+05:30 planned:2024-03-20T14:00+09:00
+- [ ] Zulu time due:2024-03-20T09:00Z planned:2024-03-20T14:00Z
+===
+tasks:
+  - state: open
+    title: Negative timezone
+    due_date: "2024-03-20T09:00-05:00"
+    planned_date: "2024-03-20T14:00-08:00"
+  - state: open
+    title: Positive timezone
+    due_date: "2024-03-20T09:00+05:30"
+    planned_date: "2024-03-20T14:00+09:00"
+  - state: open
+    title: Zulu time
+    due_date: "2024-03-20T09:00Z"
+    planned_date: "2024-03-20T14:00Z"
+---
+- [ ] Quoted with escapes desc:"Path C:\\Users\\name" cmd:"echo \"hello\"" json:"{\"key\": \"val\"}"
+===
+state: open
+title: Quoted with escapes
+custom_fields:
+  desc: "Path C:\\Users\\name"
+  cmd: "echo \"hello\""
+  json: "{\"key\": \"val\"}"
+---
+- [ ] Special markdown chars: **bold** _italic_ [link](url) `code` <html>
+===
+state: open
+title: "Special markdown chars: **bold** _italic_ [link](url) `code` <html>"
+---
+- [ ] HTML entities &amp; &lt; &gt; &quot; &#39; in title
+===
+state: open
+title: "HTML entities &amp; &lt; &gt; &quot; &#39; in title"
+---
+- [ ] (99) Max numeric priority ~999h
+===
+state: open
+title: Max numeric priority
+priority: 99
+estimate_minutes: 59940
+---
+# Heading with custom key:value @inherit #htag
+
+- [ ] Task gets heading context +local
+===
+state: open
+title: Task gets heading context
+project_path: local
+assignees: [inherit]
+tags: [htag]
+inherited_assignees: [inherit]
+inherited_tags: [htag]
+---
+- [ ] Email user\@domain.com CC other\@test.org mentions @real-user
+===
+state: open
+title: "Email user @domain.com CC other @test.org mentions"
+assignees: [real-user]
+---
+- [ ] Backticks `code` and ```blocks``` inline
+===
+state: open
+title: "Backticks `code` and ```blocks``` inline"
+---
+- [ ] Special chars in title: <>&"' preserved
+===
+state: open
+title: "Special chars in title: <>&\"' preserved"
+---
+- [ ] Has real +Project but \@escaped at sign mixed
+===
+state: open
+title: "Has real but @escaped at sign mixed"
+project_path: Project
+---
+- [ ] Date with text\:with\:colons and due:2024-03-15
+===
+state: open
+title: "Date with text :with :colons and"
+due_date: "2024-03-15"
+---
