@@ -41,7 +41,7 @@ tasks:
     priority: A
   - state: open
     title: Numeric priority
-    priority: "15"
+    priority: 15
   - state: open
     title: Word priority
     priority: urgent
