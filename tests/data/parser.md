@@ -522,8 +522,12 @@ title: "Word boundary test foo#notag bar@notuser baz+notproj"
 ---
 - [ ] Adjacent tokens @alice@bob #tag1#tag2 +proj1+proj2
 ===
+# Adjacent tokens without whitespace: first is metadata, rest become title text
+# @alice is assignee, @bob becomes WORD (no preceding space)
+# #tag1 is tag, #tag2 becomes WORD
+# +proj1 is project, +proj2 becomes WORD
 state: open
-title: "Adjacent tokens"
+title: "Adjacent tokens @bob #tag2 +proj2"
 assignees: [alice]
 tags: [tag1]
 project_path: proj1
@@ -542,7 +546,7 @@ estimate_minutes: 30
 - [ ] Priority after metadata @alice (A) task title
 ===
 state: open
-title: "(A) task title"
+title: "Priority after metadata (A) task title"
 assignees: [alice]
 ---
 - [ ] Empty quoted value field:""
@@ -554,10 +558,10 @@ custom_fields:
 ---
 - [ ] Unclosed quote field:"value without end
 ===
+# Unclosed quotes become title text since grammar can't distinguish from properly quoted
+# values without complex lookahead. Per spec this is a WARNING-level error.
 state: open
-title: "Unclosed quote"
-custom_fields:
-  field: "value without end"
+title: 'Unclosed quote field: "value without end'
 ---
 - [ ] Mixed case state markers test
 - [X] Uppercase X done

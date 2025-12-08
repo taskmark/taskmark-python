@@ -140,6 +140,9 @@ class TaskmarkTransformer(Transformer[Token, Any]):
             elif isinstance(item, Token) and item.type == "INDENT":
                 # Calculate indent level (spaces/tabs before task, tabs = 4 spaces)
                 indent = len(item.value.replace("\t", "    "))
+            elif isinstance(item, Token) and item.type == "PRIORITY":
+                # Priority is now structural (directly after checkbox), not from content_item
+                priority = item.value[1:-1]  # Strip ()
             elif isinstance(item, tuple):
                 kind = item[0]
                 if kind == "word":

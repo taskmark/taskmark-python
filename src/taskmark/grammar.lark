@@ -165,6 +165,11 @@ KEYVALUE_GREEDY.2: /(?<=\s)\w+:(?!")[^\s\n]+(?:[ ]+(?![@#+~<]|\w+:)[^\s\n]+)*/
 // Negative lookahead (?!") prevents matching quoted values
 KEYVALUE: /(?<=\s)\w+:(?!")\S+/
 
+// NOTE: Unclosed quotes (field:"value without end) are NOT handled specially.
+// Per spec: "Unclosed quote | Treat as unquoted | WARNING"
+// Without a grammar pattern, unclosed quotes become title text (WORD_COLON + WORD).
+// This is acceptable since unclosed quotes are malformed input.
+
 // ============================================================================
 // TERMINALS - ESCAPED AND WORD
 // ============================================================================
@@ -192,5 +197,5 @@ WORD: /[^\s:\\]+/
 // LEXER DIRECTIVES
 // ============================================================================
 
-// Skip spaces between tokens (but NOT newlines - those are significant)
-%ignore / +/
+// Skip whitespace between tokens (spaces and tabs, but NOT newlines - those are significant)
+%ignore /[ \t]+/

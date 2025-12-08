@@ -122,8 +122,9 @@ class InheritanceResolver:
         # Build inherited project path from heading stack
         inherited_project_path = self._join_project_paths(*inherited_project_paths)
 
-        # Task's explicit project path (join multiple +proj annotations)
-        explicit_project_path = self._join_project_paths(*parsed.projects)
+        # Task's explicit project path - last wins if multiple +proj annotations
+        # Per spec T10: "+Project2 overrides +Project1"
+        explicit_project_path = parsed.projects[-1] if parsed.projects else None
 
         # Explicit values from task line
         explicit_tags = list(parsed.tags)
