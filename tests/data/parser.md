@@ -127,7 +127,7 @@ tasks:
 - [ ] Email john\@example.com and literal \~home \#notag \+notproj \:colon @alice #urgent +project
 ===
 state: open
-title: "Email john @example.com and literal ~home #notag +notproj :colon"
+title: "Email john@example.com and literal ~home #notag +notproj :colon"
 assignees: [alice]
 tags: [urgent]
 project_path: project
@@ -213,7 +213,7 @@ custom_fields:
 - [ ] Path is C\:\\Users\\name
 ===
 state: open
-title: "Path is C :\\Users\\name"
+title: "Path is C:\\Users\\name"
 ---
 - [ ] Note: this has a trailing colon word
 ===
@@ -490,7 +490,7 @@ inherited_tags: [htag]
 - [ ] Email user\@domain.com CC other\@test.org mentions @real-user
 ===
 state: open
-title: "Email user @domain.com CC other @test.org mentions"
+title: "Email user@domain.com CC other@test.org mentions"
 assignees: [real-user]
 ---
 - [ ] Backticks `code` and ```blocks``` inline

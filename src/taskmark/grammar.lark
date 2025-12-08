@@ -52,13 +52,16 @@ LIST_MARKER: /[-*] /
 NOTE_TEXT: /(?!\[[ xX.\-!]\])[^\n]+/
 
 // Projects can include / for hierarchy and . for versions: +parent/child, +project/v2.1
-PROJECT: /\+[\w\/.-]+/
-TAG: /#[\w-]+/
-ASSIGNEE: /@[\w-]+/
+// Word boundary: must be preceded by whitespace (not chars like & in &#39;)
+PROJECT: /(?<=\s)\+[\w\/.-]+/
+TAG: /(?<=\s)#[\w-]+/
+ASSIGNEE: /(?<=\s)@[\w-]+/
 // Priority: (A), (1), (15), (urgent) - alphanumeric only, no spaces
-PRIORITY: /\([\w]+\)/
-// Duration: ~2h, ~30m, ~90min, ~2d (min is alias for m)
-DURATION: /~\d+(?:min|[hmd])/
+// Word boundary required to avoid matching (text) in middle of title
+PRIORITY: /(?<=\s)\([\w]+\)/
+// Duration: ~2h, ~30m, ~90min, ~2d, ~1.5h (decimals allowed)
+// Word boundary required to avoid matching ~home or similar
+DURATION: /(?<=\s)~\d+(?:\.\d+)?(?:min|[hmd])/
 // Quoted key:value - e.g., desc:"value with spaces" (highest priority)
 // Supports escaped quotes: desc:"He said \"hello\""
 KEYVALUE_QUOTED.3: /\w+:"(?:[^"\\]|\\.)*"/
@@ -72,14 +75,16 @@ KEYVALUE_GREEDY.2: /\w+:[^\s\n]+(?:[ ]+(?![@#+~<]|\w+:)[^\s\n]+)*/
 // e.g., "field:val" -> captures "val"
 KEYVALUE: /\w+:\S+/
 // Escaped markers become literal text: \@foo, \#bar, \+baz, \~, \:, \\
-// Can be preceded by non-whitespace (e.g., john\@example.com)
-// Higher priority (3) to match before WORD splits it
+// Must start at word boundary (whitespace or start) to prevent WORD from grabbing prefix
 // Supports: \@ \# \+ \~ \: \\ (and \" \' inside quoted values handled separately)
-ESCAPED.3: /\S*\\[@#+~:\\]\S*/
+// Can have non-ws chars before the backslash (john\@example.com) and after (\:text)
+// Multiple escapes in sequence work: text\:with\:colons
+ESCAPED.3: /(?<=\s)(?:\S*\\[@#+~:\\])+\S*/
 
 // WORD excludes metadata markers but allows brackets/parens for markdown
 // Colon excluded so KEYVALUE matches key:value patterns
-WORD: /[^\s@#+~:\\]+/
+// WORD can now include @#+~ since those tokens require preceding whitespace
+WORD: /[^\s:\\]+/
 
 // Words ending with colon (not key:value) - priority between WORD and KEYVALUE
 // e.g., "Special chars:" where there's no value, or value has special chars
