@@ -580,7 +580,7 @@ title: "Whitespace in estimate ~2 h"
 ===
 state: open
 title: "Decimal estimate"
-estimate_minutes: 90
+estimate_minutes: 3240
 ---
 - [ ] Date without value due: planned:2024-01-01
 ===

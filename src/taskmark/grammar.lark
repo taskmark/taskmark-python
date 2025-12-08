@@ -1,34 +1,70 @@
-// Taskmark grammar - parse markdown task files
-// Line-based parsing for robustness
+// ============================================================================
+// Taskmark Grammar - Parse markdown task files per taskmark-spec v2.0.1
+// ============================================================================
+//
+// ARCHITECTURE:
+// - Line-based parsing for robustness (each line parsed independently)
+// - Earley parser handles ambiguity via priority (.N suffix on terminals)
+// - Higher priority number = higher precedence (e.g., .4 > .3 > .2 > .1 > default)
+//
+// KEY DESIGN DECISIONS:
+// 1. Word boundaries via (?<=\s) lookbehind - metadata tokens like @user, #tag,
+//    +project must be preceded by whitespace. This prevents:
+//    - foo#notag from extracting #notag as tag (it's all one WORD)
+//    - &#39; from extracting #39 as tag
+//    - @alice@bob from extracting both (only @alice is valid)
+//
+// 2. Priority is STRUCTURAL not just a token - it MUST come immediately after
+//    the checkbox per spec: "- [STATE] (PRIORITY) Description"
+//    So (A) in "- [ ] foo (A) bar" is NOT a priority, it's part of the title.
+//
+// 3. KEYVALUE_QUOTED (.4) > ESCAPED (.3) > KEYVALUE_GREEDY (.2) > WORD_COLON (.1)
+//    This ensures quoted values like desc:"foo bar" are captured whole.
+//
+// 4. The %ignore / +/ rule skips spaces between tokens but NOT newlines.
+//
+// ============================================================================
 
 start: line*
 
+// Each line is either a heading, task, note, or ignored (blank/other)
 line: heading
     | task
     | note
     | _SKIP_LINE
 
-// Headings: # Text +project #tag
+// ============================================================================
+// STRUCTURE RULES
+// ============================================================================
+
+// Headings: # Text +project #tag @assignee key:value
+// Used for inheritance - metadata flows down to tasks in that section
 heading: HEADING_MARKER content_item* _NL
 
-// Tasks: - [ ] Text +project #tag @user due:date ~2h
-// INDENT is kept (not underscore) to track nesting level for subtasks
-task: INDENT? LIST_MARKER checkbox content_item* _NL
+// Tasks: - [ ] (A) Text +project #tag @user due:date ~2h
+// INDENT is kept (not underscore) to track nesting level for subtasks/notes
+// Priority MUST come immediately after checkbox per spec pattern:
+//   "- [STATE] (PRIORITY) Description +project @assignee #tag ~estimate dates repeat: custom:"
+task: INDENT? LIST_MARKER checkbox PRIORITY? content_item* _NL
 
 // Notes: - Text (no checkbox) - list items that are not tasks
-// NOTE_TEXT captures the entire rest of the line including special chars
+// NOTE_TEXT captures entire rest of line including special chars
+// Used for notes attached to parent task
 note: INDENT? LIST_MARKER NOTE_TEXT _NL
 
-checkbox: CHECKBOX_OPEN
-        | CHECKBOX_IN_PROGRESS
-        | CHECKBOX_DONE
-        | CHECKBOX_CANCELLED
-        | CHECKBOX_BLOCKED
+// Checkbox states per spec
+checkbox: CHECKBOX_OPEN        // [ ]
+        | CHECKBOX_IN_PROGRESS // [.]
+        | CHECKBOX_DONE        // [x] or [X]
+        | CHECKBOX_CANCELLED   // [-]
+        | CHECKBOX_BLOCKED     // [!]
 
+// Content items that can appear after checkbox (and optional priority)
+// ORDER MATTERS - more specific patterns listed first
+// But actual matching priority is controlled by .N suffix on terminals
 content_item: PROJECT
             | TAG
             | ASSIGNEE
-            | PRIORITY
             | DURATION
             | KEYVALUE_QUOTED
             | KEYVALUE_GREEDY
@@ -37,63 +73,124 @@ content_item: PROJECT
             | WORD_COLON
             | WORD
 
-// Terminals - order matters (most specific first)
+// ============================================================================
+// TERMINALS - CHECKBOX STATES
+// ============================================================================
+
 CHECKBOX_OPEN: "[ ]"
 CHECKBOX_IN_PROGRESS: "[.]"
-CHECKBOX_DONE: /\[[xX]\]/
+CHECKBOX_DONE: /\[[xX]\]/       // Case insensitive x/X
 CHECKBOX_CANCELLED: "[-]"
 CHECKBOX_BLOCKED: "[!]"
 
+// ============================================================================
+// TERMINALS - STRUCTURAL
+// ============================================================================
+
+// Heading marker: 1-6 # chars followed by space
 HEADING_MARKER: /#{1,6} /
+
+// List marker: - or * followed by space
 LIST_MARKER: /[-*] /
+
 // NOTE_TEXT matches everything after list marker that doesn't start with valid checkbox
 // Negative lookahead (?!\[[ xX.\-!]\]) excludes checkbox patterns
-// Matches rest of line (non-newline chars)
+// This is what makes "- foo" a note vs "- [ ] foo" a task
 NOTE_TEXT: /(?!\[[ xX.\-!]\])[^\n]+/
 
-// Projects can include / for hierarchy and . for versions: +parent/child, +project/v2.1
-// Word boundary: must be preceded by whitespace (not chars like & in &#39;)
-PROJECT: /(?<=\s)\+[\w\/.-]+/
-TAG: /(?<=\s)#[\w-]+/
-ASSIGNEE: /(?<=\s)@[\w-]+/
-// Priority: (A), (1), (15), (urgent) - alphanumeric only, no spaces
-// Word boundary required to avoid matching (text) in middle of title
-PRIORITY: /(?<=\s)\([\w]+\)/
-// Duration: ~2h, ~30m, ~90min, ~2d, ~1.5h (decimals allowed)
-// Word boundary required to avoid matching ~home or similar
-DURATION: /(?<=\s)~\d+(?:\.\d+)?(?:min|[hmd])/
-// Quoted key:value - e.g., desc:"value with spaces" (highest priority)
-// Supports escaped quotes: desc:"He said \"hello\""
-KEYVALUE_QUOTED.3: /\w+:"(?:[^"\\]|\\.)*"/
-// Greedy key:value - captures until next marker (@#+~<) or next key:value pattern
-// e.g., "field:value with spaces field2:x" -> field captures "value with spaces"
-// e.g., "field:value @user" -> field captures "value"
-// Uses lookahead to stop before markers or key: patterns
-// Uses [ ]+ (space only, not \s+) to avoid matching across newlines
-KEYVALUE_GREEDY.2: /\w+:[^\s\n]+(?:[ ]+(?![@#+~<]|\w+:)[^\s\n]+)*/
-// Non-greedy key:value - stops at whitespace (fallback)
-// e.g., "field:val" -> captures "val"
-KEYVALUE: /\w+:\S+/
-// Escaped markers become literal text: \@foo, \#bar, \+baz, \~, \:, \\
-// Must start at word boundary (whitespace or start) to prevent WORD from grabbing prefix
-// Supports: \@ \# \+ \~ \: \\ (and \" \' inside quoted values handled separately)
-// Can have non-ws chars before the backslash (john\@example.com) and after (\:text)
-// Multiple escapes in sequence work: text\:with\:colons
-ESCAPED.3: /(?<=\s)(?:\S*\\[@#+~:\\])+\S*/
-
-// WORD excludes metadata markers but allows brackets/parens for markdown
-// Colon excluded so KEYVALUE matches key:value patterns
-// WORD can now include @#+~ since those tokens require preceding whitespace
-WORD: /[^\s:\\]+/
-
-// Words ending with colon (not key:value) - priority between WORD and KEYVALUE
-// e.g., "Special chars:" where there's no value, or value has special chars
-// Priority .1 ensures it matches before WORD, but after KEYVALUE (.2+)
-WORD_COLON.1: /\w+:/
-
-// INDENT without underscore so it's kept in parse tree for subtask nesting
+// Indentation: spaces or tabs, used for subtask/note nesting
+// NOT prefixed with underscore so it's kept in parse tree
 INDENT: /[ \t]+/
+
+// Newline - underscore prefix means it's discarded from parse tree
 _NL: /\n/
+
+// Fallback: any non-task line is skipped
 _SKIP_LINE: /[^\n]*\n/
 
+// ============================================================================
+// TERMINALS - METADATA TOKENS
+// All require preceding whitespace via (?<=\s) lookbehind to enforce word boundaries
+// ============================================================================
+
+// Projects: +name or +parent/child/v2.1
+// Valid chars: alphanumeric, underscore, hyphen, slash, dot
+// Example: +acme/product/core/v2.1
+PROJECT: /(?<=\s)\+[\w\/.-]+/
+
+// Tags: #name
+// Valid chars: alphanumeric, underscore, hyphen
+// Example: #urgent, #backend-api
+TAG: /(?<=\s)#[\w-]+/
+
+// Assignees: @username
+// Valid chars: alphanumeric, underscore, hyphen
+// Example: @alice, @bob-smith
+ASSIGNEE: /(?<=\s)@[\w-]+/
+
+// Priority: (A), (1), (15), (urgent)
+// Alphanumeric only, no spaces
+// NOTE: This is now matched structurally after checkbox, not in content_item
+// The lookbehind here is for the case where it appears after checkbox
+PRIORITY: /\([\w]+\)/
+
+// Duration/Estimate: ~2h, ~30m, ~90min, ~1d, ~1.5h, ~.5h
+// Decimals allowed, leading zero optional
+// Units: h/hour/hours, m/min/minute/minutes, d/day/days (spec uses short forms)
+DURATION: /(?<=\s)~\d*\.?\d+(?:min|[hmd])/
+
+// ============================================================================
+// TERMINALS - KEY:VALUE PATTERNS
+// Priority order: KEYVALUE_QUOTED (.4) > KEYVALUE_GREEDY (.2) > KEYVALUE (default)
+// ============================================================================
+
+// Quoted key:value - e.g., desc:"value with spaces"
+// HIGHEST PRIORITY (.4) - must win over KEYVALUE_GREEDY and WORD_COLON
+// Supports escaped quotes \" and backslashes \\ inside the quoted value
+// Pattern: word + colon + quote + (non-quote-or-backslash OR backslash+anything)* + quote
+// Example: desc:"Path C:\\Users\\name" cmd:"echo \"hello\""
+KEYVALUE_QUOTED.4: /\w+:"(?:[^"\\]|\\.)*"/
+
+// Greedy key:value - captures multiple words until next metadata marker
+// MEDIUM PRIORITY (.2)
+// e.g., "field:value with spaces field2:x" -> field captures "value with spaces"
+// Stops at: @, #, +, ~, <, or another key: pattern
+// Uses [ ]+ (space only) to avoid matching across newlines
+// Negative lookahead (?!") prevents matching quoted values (those go to KEYVALUE_QUOTED)
+KEYVALUE_GREEDY.2: /(?<=\s)\w+:(?!")[^\s\n]+(?:[ ]+(?![@#+~<]|\w+:)[^\s\n]+)*/
+
+// Non-greedy key:value - stops at whitespace (fallback)
+// DEFAULT PRIORITY
+// e.g., "field:val" -> captures "val"
+// Negative lookahead (?!") prevents matching quoted values
+KEYVALUE: /(?<=\s)\w+:(?!")\S+/
+
+// ============================================================================
+// TERMINALS - ESCAPED AND WORD
+// ============================================================================
+
+// Escaped markers become literal text: \@foo, \#bar, \+baz, \~, \:
+// PRIORITY .3 - must match before WORD splits the token
+// Must start at word boundary (whitespace) to prevent WORD from grabbing prefix
+// Matches: text\@more, john\@example.com, text\:with\:colons
+// Does NOT match arbitrary backslashes like C:\\Users (those stay in WORD)
+// Pattern: lookbehind for space + (non-ws* + backslash + special-char)+ + non-ws*
+ESCAPED.3: /(?<=\s)(?:\S*\\[@#+~:])+\S*/
+
+// Words ending with colon that are NOT key:value
+// PRIORITY .1 - matches before WORD but after KEYVALUE patterns
+// e.g., "Note:" where there's no value following
+WORD_COLON.1: /(?<=\s)\w+:/
+
+// Regular word - everything else
+// DEFAULT PRIORITY (lowest)
+// Can now include @#+~ chars since metadata tokens require preceding whitespace
+// Excludes: whitespace, colon (for KEYVALUE), backslash (for ESCAPED)
+WORD: /[^\s:\\]+/
+
+// ============================================================================
+// LEXER DIRECTIVES
+// ============================================================================
+
+// Skip spaces between tokens (but NOT newlines - those are significant)
 %ignore / +/

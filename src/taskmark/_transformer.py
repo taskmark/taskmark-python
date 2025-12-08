@@ -37,8 +37,8 @@ def _is_valid_date(date_str: str) -> bool:
 class TaskmarkTransformer(Transformer[Token, Any]):
     """Transform Lark parse tree into ParsedTask and ParsedHeading objects."""
 
-    # Duration pattern: ~2h, ~30m, ~90min, ~1d
-    _DURATION_PATTERN: ClassVar[re.Pattern[str]] = re.compile(r"~(\d+)(min|[hmd])")
+    # Duration pattern: ~2h, ~30m, ~90min, ~1d, ~1.5h, ~.5h (decimals allowed)
+    _DURATION_PATTERN: ClassVar[re.Pattern[str]] = re.compile(r"~(\d*\.?\d+)(min|[hmd])")
 
     def __init__(self, minutes_per_day: int = 480) -> None:
         """Initialize transformer with config."""
@@ -73,10 +73,10 @@ class TaskmarkTransformer(Transformer[Token, Any]):
         elif token.type == "DURATION":
             match = self._DURATION_PATTERN.match(value)
             if match:
-                num = int(match.group(1))
+                num = float(match.group(1))
                 unit = match.group(2)
                 multipliers = self._get_duration_multipliers()
-                return ("duration", num * multipliers[unit])
+                return ("duration", int(num * multipliers[unit]))
             return ("duration", 0)
         elif token.type == "KEYVALUE_QUOTED":
             # Handle quoted values: key:"value with spaces"
