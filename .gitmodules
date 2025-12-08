@@ -1,3 +1,6 @@
-[submodule "tests/data/spec"]
-	path = tests/data/spec
+[submodule "externals/taskmark-spec"]
+	path = externals/taskmark-spec
 	url = git@github.com:taskmark/taskmark-spec.git
+[submodule "externals/aisd-spec"]
+	path = externals/aisd-spec
+	url = git@github.com:ricksaarge/aisd.git
