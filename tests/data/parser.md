@@ -408,7 +408,8 @@ inherited_tags: [focused, q1]
   - Regular note
 ===
 state: open
-title: Task with #repeat subtask and notes
+title: Task with subtask and notes
+tags: [onetime, repeat]
 subtasks:
   - state: open
     title: Setup step
@@ -511,6 +512,163 @@ project_path: Project
 - [ ] Date with text\:with\:colons and due:2024-03-15
 ===
 state: open
-title: "Date with text :with :colons and"
+title: "Date with text:with:colons and"
 due_date: "2024-03-15"
+---
+- [ ] Word boundary test foo#notag bar@notuser baz+notproj
+===
+state: open
+title: "Word boundary test foo#notag bar@notuser baz+notproj"
+---
+- [ ] Adjacent tokens @alice@bob #tag1#tag2 +proj1+proj2
+===
+state: open
+title: "Adjacent tokens"
+assignees: [alice]
+tags: [tag1]
+project_path: proj1
+---
+- [ ] Colon in URL style http\://example.com/path
+===
+state: open
+title: "Colon in URL style http://example.com/path"
+---
+- [ ] Estimate edge cases ~0h ~0.5h ~.5h
+===
+state: open
+title: "Estimate edge cases"
+estimate_minutes: 30
+---
+- [ ] Priority after metadata @alice (A) task title
+===
+state: open
+title: "(A) task title"
+assignees: [alice]
+---
+- [ ] Empty quoted value field:""
+===
+state: open
+title: "Empty quoted value"
+custom_fields:
+  field: ""
+---
+- [ ] Unclosed quote field:"value without end
+===
+state: open
+title: "Unclosed quote"
+custom_fields:
+  field: "value without end"
+---
+- [ ] Mixed case state markers test
+- [X] Uppercase X done
+- [x] Lowercase x done
+===
+tasks:
+  - state: open
+    title: Mixed case state markers test
+  - state: done
+    title: Uppercase X done
+  - state: done
+    title: Lowercase x done
+---
+- [ ] Whitespace in estimate ~2 h
+===
+state: open
+title: "Whitespace in estimate ~2 h"
+---
+- [ ] Decimal estimate ~1.5h ~2.25d
+===
+state: open
+title: "Decimal estimate"
+estimate_minutes: 90
+---
+- [ ] Date without value due: planned:2024-01-01
+===
+state: open
+title: "Date without value due:"
+planned_date: "2024-01-01"
+---
+- [ ] Consecutive escaped chars \@\#\+\~
+===
+state: open
+title: "Consecutive escaped chars @#+~"
+---
+- [ ] Tab	in	title	here
+===
+state: open
+title: "Tab in title here"
+---
+- [ ] Newline escape test key:"line1\nline2"
+===
+state: open
+title: "Newline escape test"
+custom_fields:
+  key: "line1\\nline2"
+---
+- [ ] Priority with spaces ( A ) task
+===
+state: open
+title: "Priority with spaces ( A ) task"
+---
+- [ ] +proj @user #tag ~1h due:2024-01-01
+===
+state: open
+title: ""
+project_path: proj
+assignees: [user]
+tags: [tag]
+estimate_minutes: 60
+due_date: "2024-01-01"
+---
+- [ ] Repeat patterns repeat:every-2-weeks repeat:weekdays
+===
+state: open
+title: "Repeat patterns"
+recurrence: weekdays
+---
+- [ ] Number at start of assignee @123user @user123
+===
+state: open
+title: "Number at start of assignee"
+assignees: [123user, user123]
+---
+- [ ] Hyphen edge cases @user-name-here +proj-name-here #tag-name-here
+===
+state: open
+title: "Hyphen edge cases"
+assignees: [user-name-here]
+project_path: proj-name-here
+tags: [tag-name-here]
+---
+- [ ] Underscore edge cases @user_name +proj_name #tag_name
+===
+state: open
+title: "Underscore edge cases"
+assignees: [user_name]
+project_path: proj_name
+tags: [tag_name]
+---
+- [ ] Dot in project +company.team.v1.2.3
+===
+state: open
+title: "Dot in project"
+project_path: company.team.v1.2.3
+---
+- [ ] Slash at end of project +project/
+===
+state: open
+title: "Slash at end of project"
+project_path: project/
+---
+- [ ] Double slash in project +a//b
+===
+state: open
+title: "Double slash in project"
+project_path: a//b
+---
+- [ ] Start with number project +1project
+===
+state: open
+title: "Start with number project"
+project_path: 1project
 ---
