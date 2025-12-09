@@ -160,10 +160,10 @@ KEYVALUE_QUOTED.4: /\w+:"(?:[^"\\]|\\.)*"/
 KEYVALUE_GREEDY.2: /(?<=\s)\w+:(?!")[^\s\n]+(?:[ ]+(?![@#+~<]|\w+:)[^\s\n]+)*/
 
 // Non-greedy key:value - stops at whitespace (fallback)
-// DEFAULT PRIORITY
+// PRIORITY 1 - higher than WORD_COLON (none/0), lower than KEYVALUE_GREEDY (2)
 // e.g., "field:val" -> captures "val"
 // Negative lookahead (?!") prevents matching quoted values
-KEYVALUE: /(?<=\s)\w+:(?!")\S+/
+KEYVALUE.1: /(?<=\s)\w+:(?!")\S+/
 
 // NOTE: Unclosed quotes (field:"value without end) are NOT handled specially.
 // Per spec: "Unclosed quote | Treat as unquoted | WARNING"
@@ -182,10 +182,9 @@ KEYVALUE: /(?<=\s)\w+:(?!")\S+/
 // Pattern: lookbehind for space + (non-ws* + backslash + special-char)+ + non-ws*
 ESCAPED.3: /(?<=\s)(?:\S*\\[@#+~:])+\S*/
 
-// Words ending with colon that are NOT key:value
-// PRIORITY .1 - matches before WORD but after KEYVALUE patterns
-// e.g., "Note:" where there's no value following
-WORD_COLON.1: /(?<=\s)\w+:/
+// Words ending with colon that are NOT key:value (no value follows)
+// NO PRIORITY (default 0) - lower than KEYVALUE (1) and KEYVALUE_GREEDY (2)
+WORD_COLON: /(?<=\s)\w+:/
 
 // Regular word - everything else
 // DEFAULT PRIORITY (lowest)
