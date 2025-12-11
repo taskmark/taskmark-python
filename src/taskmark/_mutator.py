@@ -105,11 +105,13 @@ def find_task(
     store: TaskStore,
     title: str,
     project_path: str | None,
+    file: str | None = None,
 ) -> tuple[Task | None, str | None]:
-    """Find a task by (title, project_path) key.
+    """Find a task by (title, project_path) key, optionally filtered by file.
 
     If project_path is None, matches by title only.
     If project_path is provided, matches tasks with that exact project_path.
+    If file is provided, additionally filters by file name.
 
     Returns:
         (task, None) if exactly one match
@@ -120,6 +122,12 @@ def find_task(
     def search(tasks: list[Task]) -> None:
         for task in tasks:
             if task.title == title:
+                # Check file filter if provided
+                if file is not None:
+                    if task.file is None or task.file.name != file:
+                        search(task.subtasks)
+                        continue
+
                 if project_path is None:
                     # No project filter - match by title only
                     matches.append(task)
@@ -400,13 +408,14 @@ def update_task(
     project: str | None,
     changes: TaskChanges,
     today: str | None = None,
+    file: str | None = None,
 ) -> UpdateResult:
     """Update a single task.
 
     This is the internal implementation of the public update() function.
     """
     # Find the task
-    task, error = find_task(store, title, project)
+    task, error = find_task(store, title, project, file)
     if error:
         return UpdateResult(status=UpdateStatus.FAIL, error=error)
 

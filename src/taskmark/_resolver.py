@@ -161,6 +161,7 @@ class InheritanceResolver:
             state=parsed.state,
             title=parsed.title,
             priority=parsed.priority,
+            estimate=parsed.estimate,
             estimate_minutes=parsed.estimate_minutes,
             due_date=parsed.due_date,
             done_date=parsed.done_date,
@@ -298,6 +299,10 @@ class InheritanceResolver:
                         break
 
             elif isinstance(item, ParsedTask):
+                # Skip tasks with empty titles - these are malformed lines
+                if not item.title.strip():
+                    continue
+
                 task = self._resolve_task(item, file_path)
                 indent = item.indent
 

@@ -76,8 +76,10 @@ class TaskmarkTransformer(Transformer[Token, Any]):
                 num = float(match.group(1))
                 unit = match.group(2)
                 multipliers = self._get_duration_multipliers()
-                return ("duration", int(num * multipliers[unit]))
-            return ("duration", 0)
+                # Return raw string (without ~) and computed minutes
+                raw_estimate = value[1:]  # Strip ~ prefix
+                return ("duration", raw_estimate, int(num * multipliers[unit]))
+            return ("duration", value[1:], 0)  # Still capture raw string
         elif token.type == "KEYVALUE_QUOTED":
             # Handle quoted values: key:"value with spaces"
             key, _, rest = value.partition(":")
@@ -123,6 +125,7 @@ class TaskmarkTransformer(Transformer[Token, Any]):
         assignees: list[str] = []
         custom_fields: dict[str, str] = {}
         priority: str | None = None
+        estimate: str | None = None
         estimate_minutes: int | None = None
         due_date: str | None = None
         created_date: str | None = None
@@ -158,7 +161,8 @@ class TaskmarkTransformer(Transformer[Token, Any]):
                     if priority is None:
                         priority = item[1]
                 elif kind == "duration":
-                    estimate_minutes = item[1]
+                    estimate = item[1]
+                    estimate_minutes = item[2]
                 elif kind == "malformed_keyvalue":
                     # Skip malformed fields and record warning
                     warnings.append(f"malformed field '{item[1]}:{item[2]}'")
@@ -196,6 +200,7 @@ class TaskmarkTransformer(Transformer[Token, Any]):
             indent=indent,
             warnings=warnings,
             priority=priority,
+            estimate=estimate,
             estimate_minutes=estimate_minutes,
             due_date=due_date,
             done_date=done_date,

@@ -36,7 +36,7 @@ def _get_parser() -> Lark:
 
 
 # Pattern for list items that might be tasks but lack checkbox
-_MAYBE_TASK_PATTERN = re.compile(r"^(\s*)[-*]\s+(?!\[[ xX!\-]\])")
+_MAYBE_TASK_PATTERN = re.compile(r"^(\s*)[-*]\s+(?!\[[ xX!\-.]\])")
 
 
 def _detect_malformed_tasks(content: str, source_file: str | None) -> list[Warning]:

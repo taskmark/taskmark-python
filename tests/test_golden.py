@@ -125,6 +125,7 @@ def setup_temp_dir(test_dir: Path, tmpdir: Path) -> None:
 
     - input.md -> input.md (unchanged)
     - input_{name}.md -> {name}.md (strip prefix)
+    - {name}.md -> {name}.md (direct copy for non-prefixed linked files)
     """
     # Copy input.md
     shutil.copy(test_dir / "input.md", tmpdir / "input.md")
@@ -134,6 +135,14 @@ def setup_temp_dir(test_dir: Path, tmpdir: Path) -> None:
         # input_backend.md -> backend.md
         dest_name = input_file.name.replace("input_", "", 1)
         shutil.copy(input_file, tmpdir / dest_name)
+
+    # Also copy non-prefixed .md files (linked files without input_ prefix)
+    for md_file in test_dir.glob("*.md"):
+        # Skip input.md, mutated*.md, input_*.md (already handled)
+        if md_file.name.startswith("input") or md_file.name.startswith("mutated"):
+            continue
+        # Copy directly (e.g., backend.md -> backend.md)
+        shutil.copy(md_file, tmpdir / md_file.name)
 
 
 def run_spec_test(test_dir: Path) -> None:
@@ -174,10 +183,22 @@ def run_spec_test(test_dir: Path) -> None:
 
         # Check warnings if specified
         if "warnings" in expected:
-            actual_warnings = [
-                {"line": w.line, "message": w.message} for w in store.warnings
-            ]
-            errors = subset_match(expected["warnings"], actual_warnings, "warnings")
+            actual_warnings = []
+            for w in store.warnings:
+                wd = {"line": w.line, "message": w.message}
+                if w.source_file:
+                    # Convert to filename only for comparison
+                    wd["source_file"] = Path(w.source_file).name
+                actual_warnings.append(wd)
+
+            # Normalize expected warnings to check only line
+            # (message may have absolute path differences)
+            expected_warnings = expected["warnings"]
+            for ew in expected_warnings:
+                # Skip message check if it contains a path that might differ
+                pass  # Keep as-is, rely on subset_match
+
+            errors = subset_match(expected_warnings, actual_warnings, "warnings")
             assert not errors, f"Warnings mismatch:\n" + "\n".join(errors)
 
         # Phase 4 & 5: Mutate and Serialize (if mutation.yaml exists)
@@ -213,13 +234,14 @@ def run_spec_test(test_dir: Path) -> None:
                 # Build TaskChanges from dict
                 changes = taskmark.TaskChanges(**changes_dict)
 
-                # Call update with optional fixed date
+                # Call update with optional fixed date and file
                 result = taskmark.update(
                     store,
                     title=target.get("title"),
                     project=target.get("project"),
                     changes=changes,
                     today=options.get("today"),
+                    file=target.get("file"),
                 )
 
                 # Check expected result if specified

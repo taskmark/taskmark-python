@@ -294,16 +294,6 @@ tasks:
   - state: open
     title: Third root standalone
 ---
-- [ ] +project @user #tag ~1h due:2024-01-01
-===
-state: open
-title: ""
-project_path: project
-assignees: [user]
-tags: [tag]
-estimate_minutes: 60
-due_date: "2024-01-01"
----
 - [ ] Unicode café résumé naïve 日本語 emoji 🎯📝✅
 ===
 state: open
@@ -613,16 +603,6 @@ custom_fields:
 ===
 state: open
 title: "Priority with spaces ( A ) task"
----
-- [ ] +proj @user #tag ~1h due:2024-01-01
-===
-state: open
-title: ""
-project_path: proj
-assignees: [user]
-tags: [tag]
-estimate_minutes: 60
-due_date: "2024-01-01"
 ---
 - [ ] Repeat patterns repeat:every-2-weeks repeat:weekdays
 ===

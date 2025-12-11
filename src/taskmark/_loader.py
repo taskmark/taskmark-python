@@ -21,6 +21,7 @@ from taskmark._types import (
     Warning,
 )
 from taskmark._types import ParsedHeading as _ParsedHeading
+from taskmark._types import ParsedNote as _ParsedNote
 from taskmark._types import ParsedTask as _ParsedTask
 
 if TYPE_CHECKING:
@@ -187,7 +188,7 @@ def load_file_tree(
         # Adjust line numbers for frontmatter offset
         # (parser sees content without frontmatter, but we need original line numbers)
         if frontmatter_line_offset > 0:
-            adjusted_items: list[_ParsedTask | _ParsedHeading] = []
+            adjusted_items: list[_ParsedTask | _ParsedHeading | _ParsedNote] = []
             for item in items:
                 if isinstance(item, _ParsedTask):
                     adjusted_items.append(
@@ -198,6 +199,7 @@ def load_file_tree(
                             indent=item.indent,
                             warnings=item.warnings,
                             priority=item.priority,
+                            estimate=item.estimate,
                             estimate_minutes=item.estimate_minutes,
                             due_date=item.due_date,
                             done_date=item.done_date,
@@ -222,6 +224,15 @@ def load_file_tree(
                             assignees=item.assignees,
                             custom_fields=item.custom_fields,
                             line=item.line + frontmatter_line_offset,
+                        )
+                    )
+                elif isinstance(item, _ParsedNote):
+                    adjusted_items.append(
+                        _ParsedNote(
+                            text=item.text,
+                            line=item.line + frontmatter_line_offset,
+                            indent=item.indent,
+                            has_repeat_tag=item.has_repeat_tag,
                         )
                     )
             items = adjusted_items

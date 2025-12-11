@@ -48,7 +48,8 @@ class Task:
 
     # Optional metadata
     priority: str | None = None
-    estimate_minutes: int | None = None
+    estimate: str | None = None  # Raw string like "4h", "30m", "2d"
+    estimate_minutes: int | None = None  # Computed minutes from estimate
     due_date: str | None = None
     done_date: str | None = None
     planned_date: str | None = None
@@ -96,6 +97,7 @@ class Task:
         "priority",
         "due_date",
         "planned_date",
+        "estimate",
         "estimate_minutes",
         "recurrence",
         "created_date",
@@ -281,7 +283,8 @@ class Task:
             parts.append(f"({self.priority})")
 
         # Title comes after checkbox/priority
-        parts.append(self.title)
+        # Escape special markers in title to prevent re-parsing as metadata
+        parts.append(self._escape_title(self.title))
 
         # Order: project, assignees, tags, estimate (per spec)
         proj_path = self.explicit_project_path if use_explicit_only else self.project_path
@@ -357,6 +360,29 @@ class Task:
         # Quote values with special characters
         escaped = value.replace("\\", "\\\\").replace('"', '\\"')
         return f'{key}:"{escaped}"'
+
+    @staticmethod
+    def _escape_title(title: str) -> str:
+        """Escape special markers in title to prevent re-parsing as metadata.
+
+        Escapes @, #, +, ~ when preceded by whitespace (word boundary).
+        Also escapes : when it could form a key:value pattern.
+        """
+        import re
+
+        # Escape markers at word boundaries: space+marker -> space+backslash+marker
+        # This prevents @user, #tag, +project, ~estimate from being re-parsed
+        result = re.sub(r"(\s)([@#+~])", r"\1\\\2", title)
+
+        # Also escape at start of title
+        if result and result[0] in "@#+~":
+            result = "\\" + result
+
+        # Escape colons that could form key:value patterns (word:word)
+        # But NOT colons in URLs or time formats
+        result = re.sub(r"(\w):(?=\w)", r"\1\\:", result)
+
+        return result
 
     def to_markdown_line(
         self,
@@ -502,7 +528,8 @@ class ParsedTask:
     warnings: list[str] = field(default_factory=list)
 
     priority: str | None = None
-    estimate_minutes: int | None = None
+    estimate: str | None = None  # Raw string like "4h", "30m"
+    estimate_minutes: int | None = None  # Computed minutes
     due_date: str | None = None
     done_date: str | None = None
     planned_date: str | None = None

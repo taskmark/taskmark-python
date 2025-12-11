@@ -126,6 +126,7 @@ def update(
     changes: TaskChanges,
     *,
     today: str | None = None,
+    file: str | None = None,
 ) -> UpdateResult:
     """Update a task in the store.
 
@@ -138,6 +139,7 @@ def update(
         project: Full project path (e.g., "acme/product/core/v2"), or None
         changes: Changes to apply
         today: Override today's date (for testing)
+        file: Optional file name to disambiguate tasks with same title
 
     Returns:
         UpdateResult with status and task
@@ -148,7 +150,7 @@ def update(
     Note:
         Does NOT raise exceptions. Check result.status instead.
     """
-    return _update_task(store, title, project, changes, today)
+    return _update_task(store, title, project, changes, today, file)
 
 
 def batch_update(
