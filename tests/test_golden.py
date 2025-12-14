@@ -266,10 +266,27 @@ def run_spec_test(test_dir: Path) -> None:
                     f"--- actual ---\n{actual_content}"
                 )
 
-            # Check linked file outputs
+            # Check linked file outputs - support both naming conventions:
+            # - mutated_{name}.md (prefix style, e.g., mutated_backend.md)
+            # - {name}_mutated.md (suffix style, e.g., backend_mutated.md)
             for expected_linked in test_dir.glob("mutated_*.md"):
                 # mutated_backend.md -> backend.md
                 actual_name = expected_linked.name.replace("mutated_", "", 1)
+                actual_path = tmpdir / actual_name
+
+                assert actual_path.exists(), f"Expected output file {actual_name} not found"
+
+                actual_content = normalize_content(actual_path.read_text())
+                expected_content = normalize_content(expected_linked.read_text())
+                assert actual_content == expected_content, (
+                    f"Output mismatch for {actual_name}:\n"
+                    f"--- expected ---\n{expected_content}\n"
+                    f"--- actual ---\n{actual_content}"
+                )
+
+            for expected_linked in test_dir.glob("*_mutated.md"):
+                # backend_mutated.md -> backend.md
+                actual_name = expected_linked.name.replace("_mutated.md", ".md")
                 actual_path = tmpdir / actual_name
 
                 assert actual_path.exists(), f"Expected output file {actual_name} not found"
